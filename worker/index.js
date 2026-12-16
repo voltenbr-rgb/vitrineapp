@@ -20,7 +20,7 @@
  *   GET    /api/store/:tenantId
  *   GET    /api/images/:key+
  *   GET    /api/auth/check-slug?id=        endereço disponível?
- *   POST   /api/auth/register              cadastro com 7 dias grátis
+ *   POST   /api/auth/register              cadastro com teste grátis (TRIAL_DAYS)
  *   POST   /api/auth/login                 { login: WhatsApp ou endereço da loja, password }
  *
  * Rotas do lojista (Authorization: Bearer <token>)
@@ -129,7 +129,9 @@ async function readJson(request) {
 
 const nowIso = () => new Date().toISOString();
 const addDays = (fromMs, days) => new Date(fromMs + days * DAY_MS).toISOString();
-const trialDays = (env) => clampInt(env.TRIAL_DAYS, 1, 365, 7);
+const trialDays = (env) => clampInt(env.TRIAL_DAYS, 1, 365, 15);
+// Versão atual dos Termos de Uso e da Política de Privacidade (mudou o texto → muda a data → todos aceitam de novo).
+const TERMS_VERSION = '2026-12-16';
 
 function clampInt(value, min, max, fallback) {
   const n = Number.parseInt(value, 10);
@@ -527,6 +529,8 @@ async function runMigrations(env) {
       await addAcc('ref_new', 'ref_new INTEGER NOT NULL DEFAULT 0');
       await addAcc('founder', 'founder INTEGER NOT NULL DEFAULT 0'); // garantiu o preço de fundador do Completo
       await addAcc('extra_stores', 'extra_stores INTEGER NOT NULL DEFAULT 0'); // lojas a mais liberadas só pelo Master
+      await addAcc('terms_accepted_at', 'terms_accepted_at TEXT'); // quando aceitou os Termos e a Política de Privacidade
+      await addAcc('terms_version', "terms_version TEXT NOT NULL DEFAULT ''"); // qual versão aceitou
       await env.DB.prepare('CREATE UNIQUE INDEX IF NOT EXISTS idx_accounts_ref_code ON accounts (ref_code) WHERE ref_code IS NOT NULL').run();
       await env.DB.prepare(
         `CREATE TABLE IF NOT EXISTS site_daily (
@@ -1706,6 +1710,8 @@ function accountPrivate(env, a) {
     id: a.id,
     founder: Number(a.founder) === 1,
     extra_stores: extraStores(a),
+    terms_ok: a.terms_version === TERMS_VERSION,
+    terms_version: TERMS_VERSION,
     owner_name: a.owner_name,
     whatsapp: a.whatsapp,
     plan: PLANS[a.plan] ? a.plan : 'basic',
@@ -2227,7 +2233,7 @@ async function handleCheckSlug(env, url) {
   return json({ id, available: false, reason: 'Este endereço já está em uso.', suggestion });
 }
 
-// Cadastro aberto: cria a conta (7 dias grátis com tudo do plano Completo) + a primeira loja.
+// Cadastro aberto: cria a conta (teste grátis com tudo do plano Completo) + a primeira loja.
 async function handleRegister(request, env) {
   const body = await readJson(request);
   if (String(body.website || '').trim()) throw new HttpError(400, 'Não foi possível concluir o cadastro.'); // campo-isca anti-robô
@@ -2236,8 +2242,15 @@ async function handleRegister(request, env) {
   await checkLocked(env, [regKey]).catch(() => {
     throw new HttpError(429, 'Muitos cadastros feitos desta conexão. Tente de novo mais tarde ou fale com o suporte.', { code: 'register_limit' });
   });
+  if (body.aceite !== true) {
+    throw new HttpError(400, 'Para criar sua conta, aceite os Termos de Uso e a Política de Privacidade.', { code: 'terms_required' });
+  }
   const origin = resolveSource(body);
   const { account, store } = await createAccountWithStore(env, body, { origin });
+  account.terms_accepted_at = nowIso();
+  account.terms_version = TERMS_VERSION;
+  await env.DB.prepare('UPDATE accounts SET terms_accepted_at = ?, terms_version = ? WHERE id = ?')
+    .bind(account.terms_accepted_at, TERMS_VERSION, account.id).run();
   await registerFail(env, regKey, { max: 8, windowMin: 60, lockMin: 60 }).catch(() => {});
   await env.DB.prepare(
     `INSERT INTO site_daily (day, source, signups) VALUES (?, ?, 1)
@@ -2475,6 +2488,75 @@ async function handlePassword(request, env, tenant) {
     env.DB.prepare('UPDATE tenants SET password_hash = ?, updated_at = ? WHERE account_id = ?').bind(hash, ts, account.id),
   ]);
   return json({ ok: true, token: await signToken(env, { ...account, password_hash: hash }) });
+}
+
+// LGPD: aceite dos Termos de Uso e da Política de Privacidade (contas antigas aceitam ao entrar).
+async function handleAcceptTerms(request, env, account) {
+  const body = await readJson(request);
+  if (body.aceite !== true) throw new HttpError(400, 'Marque que você aceita os Termos de Uso e a Política de Privacidade.');
+  const ts = nowIso();
+  await env.DB.prepare('UPDATE accounts SET terms_accepted_at = ?, terms_version = ? WHERE id = ?').bind(ts, TERMS_VERSION, account.id).run();
+  return json({ ok: true, terms_version: TERMS_VERSION, terms_accepted_at: ts });
+}
+
+// LGPD: o titular baixa uma cópia dos dados dele (sem senha nem dados internos).
+async function handleExportData(env, account) {
+  const acc = await env.DB.prepare('SELECT * FROM accounts WHERE id = ?').bind(account.id).first();
+  const { results: stores } = await env.DB.prepare('SELECT * FROM tenants WHERE account_id = ? ORDER BY created_at').bind(account.id).all();
+  const out = [];
+  for (const st of stores || []) {
+    const { password_hash, ...store } = st;
+    const settings = await env.DB.prepare('SELECT * FROM tenant_settings WHERE tenant_id = ?').bind(st.id).first();
+    const { results: products } = await env.DB.prepare('SELECT * FROM products WHERE tenant_id = ? ORDER BY id').bind(st.id).all();
+    out.push({ ...store, settings: settings || null, products: products || [] });
+  }
+  const { results: payments } = await env.DB.prepare(
+    'SELECT plan, days, amount, method, status, created_at FROM payments WHERE account_id = ? ORDER BY created_at',
+  ).bind(account.id).all();
+  const data = {
+    gerado_em: nowIso(),
+    conta: {
+      nome: acc.owner_name, whatsapp: acc.whatsapp, plano: acc.plan, situacao: acc.status,
+      teste_ate: acc.trial_ends_at, pago_ate: acc.paid_until, criada_em: acc.created_at,
+      ultimo_acesso: acc.last_seen_at || null, origem: acc.source || '', codigo_indicacao: acc.ref_code || null,
+      termos_aceitos_em: acc.terms_accepted_at || null, versao_dos_termos: acc.terms_version || null,
+    },
+    lojas: out,
+    pagamentos: payments || [],
+  };
+  return new Response(JSON.stringify(data, null, 2), {
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Content-Disposition': `attachment; filename="meus-dados-vitrine-app.json"`,
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
+// LGPD: o próprio titular exclui a conta (pede a senha). Apaga lojas, produtos, fotos e métricas.
+// Os registros de pagamento ficam só com valores e datas (obrigação fiscal), sem nome nem WhatsApp.
+async function handleDeleteOwnAccount(request, env, account) {
+  const body = await readJson(request);
+  if (!(await verifyPassword(String(body.password || ''), account.password_hash))) {
+    throw new HttpError(400, 'Senha incorreta. Digite a senha que você usa para entrar.');
+  }
+  if (String(body.confirm || '').trim().toUpperCase() !== 'EXCLUIR') {
+    throw new HttpError(400, 'Digite EXCLUIR para confirmar.');
+  }
+  const { results } = await env.DB.prepare('SELECT id FROM tenants WHERE account_id = ?').bind(account.id).all();
+  const ids = (results || []).map((r) => r.id);
+  const stmts = [];
+  for (const sid of ids) {
+    stmts.push(env.DB.prepare('DELETE FROM products WHERE tenant_id = ?').bind(sid));
+    stmts.push(env.DB.prepare('DELETE FROM tenant_settings WHERE tenant_id = ?').bind(sid));
+    stmts.push(env.DB.prepare('DELETE FROM store_daily WHERE tenant_id = ?').bind(sid));
+  }
+  stmts.push(env.DB.prepare('DELETE FROM tenants WHERE account_id = ?').bind(account.id));
+  stmts.push(env.DB.prepare('UPDATE accounts SET referred_by = NULL WHERE referred_by = ?').bind(account.id));
+  stmts.push(env.DB.prepare('DELETE FROM accounts WHERE id = ?').bind(account.id));
+  await env.DB.batch(stmts);
+  for (const sid of ids) await deleteAllTenantImages(env, sid).catch(() => {});
+  return json({ ok: true });
 }
 
 async function handleUpload(request, env, tenant) {
@@ -2737,7 +2819,7 @@ async function createAccountWithStore(env, body, { plan = 'basic', origin = { so
   await assertPhoneFree(env, phone);
   const createdMs = Date.now();
   const ts = new Date(createdMs).toISOString();
-  const trialEndsAt = addDays(createdMs, trialDays(env)); // 7 dias grátis (com tudo do Completo)
+  const trialEndsAt = addDays(createdMs, trialDays(env)); // teste grátis (com tudo do Completo)
   const res = await env.DB.prepare(
     `INSERT INTO accounts (owner_name, whatsapp, password_hash, plan, status, trial_ends_at, created_at, updated_at, source, campaign)
      VALUES (?, ?, ?, ?, 'trial', ?, ?, ?, ?, ?)`,
@@ -3568,6 +3650,9 @@ async function routeApi(request, env, path, ctx = null) {
     if (path === '/api/me/ping' && method === 'POST') return handlePing(env, account);
     if (path === '/api/me/referral/seen' && method === 'POST') return handleReferralSeen(env, account);
     if (path === '/api/me/password' && method === 'PUT') return handlePassword(request, env, account);
+    if (path === '/api/me/terms' && method === 'POST') return handleAcceptTerms(request, env, account);
+    if (path === '/api/me/export' && method === 'GET') return handleExportData(env, account);
+    if (path === '/api/me/delete-account' && method === 'POST') return handleDeleteOwnAccount(request, env, account);
     if (path === '/api/me/stores' && method === 'GET') return handleStores(request, env, account);
     if (path === '/api/me/pay' && method === 'POST') return handlePayCreate(request, env, account);
     if ((m = path.match(/^\/api\/me\/pay\/(\d+)$/)) && method === 'GET') return handlePayStatus(env, account, m[1]);

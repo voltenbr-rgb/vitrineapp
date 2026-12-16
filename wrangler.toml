@@ -17,7 +17,7 @@ database_id = "f53ffb6a-1978-40fb-917b-5d897b6dc169"
 # bucket_name = "vitrine-imagens"
 
 [vars]
-TRIAL_DAYS = "7"
+TRIAL_DAYS = "15"
 PLAN_PRICE = "19,90"
 PLAN_PRICE_COMPLETE = "29,90"
 PLAN_PRICE_COMPLETE_YEAR = "299,00"   # Completo anual (365 dias, pagamento único)

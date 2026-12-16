@@ -609,7 +609,7 @@
         <input class="input" id="loginPass" name="password" type="password" inputmode="numeric" autocomplete="current-password" required placeholder="Sua senha de 4 dígitos ou mais">
       </label>
       <button class="btn btn-primary btn-block" id="loginBtn" type="submit">Entrar</button>
-      <p class="login-foot">Ainda não tem sua vitrine? <a href="#" id="signupLink">Comece grátis por 7 dias</a></p>
+      <p class="login-foot">Ainda não tem sua vitrine? <a href="#" id="signupLink">Comece grátis por 15 dias</a></p>
       <p class="login-foot" style="margin-top:8px">Esqueceu a senha? <a href="#" id="forgotLink">Fale com o suporte</a></p>
     </form>
   </section>
@@ -1745,6 +1745,7 @@
     // Presença: avisa o Master que o lojista está com o painel aberto (a cada 3 min, economiza pedidos).
     let pingTimer = null;
     function startPing() {
+      setTimeout(checkTerms, 400);
       clearInterval(pingTimer);
       pingTimer = setInterval(() => {
         if (document.visibilityState === 'visible' && state.token) api('/api/me/ping', { method: 'POST' }).catch(() => {});
@@ -1814,6 +1815,83 @@
       box.hidden = !message;
       box.textContent = message || '';
       setTimeout(() => ($('#loginStore').value ? $('#loginPass') : $('#loginStore')).focus(), 50);
+    }
+
+    // LGPD: conta que ainda não aceitou a versão atual dos Termos e da Política vê este aviso (uma vez).
+    let termsOpen = false;
+    function checkTerms() {
+      if (termsOpen || !state.token || !state.account || state.account.terms_ok !== false) return;
+      termsOpen = true;
+      const ov = $('#dialogOverlay');
+      const dlg = $('#dialog');
+      dlg.innerHTML = `<h3 id="dlgTitle">📄 Atualizamos nossos termos</h3>
+        <p>Para continuar usando o Vitrine App, leia e aceite os <a href="/termos.html" target="_blank" rel="noopener" style="color:#0b7fb3;font-weight:700;text-decoration:underline">Termos de Uso</a> e a <a href="/privacidade.html" target="_blank" rel="noopener" style="color:#0b7fb3;font-weight:700;text-decoration:underline">Política de Privacidade</a>. Eles explicam o teste grátis, os planos, o reembolso e como cuidamos dos seus dados.</p>
+        <label style="display:flex;gap:10px;align-items:flex-start;margin:6px 0 14px;font-size:14px;line-height:1.45;cursor:pointer">
+          <input type="checkbox" id="termsChk" style="width:20px;height:20px;flex:none;margin:0">
+          <span>Li e aceito os Termos de Uso e a Política de Privacidade.</span></label>
+        <div class="acts"><button type="button" class="btn btn-ghost" data-tr="out">Sair</button>
+        <button type="button" class="btn btn-primary" data-tr="ok" disabled>Aceitar e continuar</button></div>`;
+      ov.classList.add('open');
+      const okBtn = dlg.querySelector('[data-tr="ok"]');
+      dlg.querySelector('#termsChk').addEventListener('change', (e) => { okBtn.disabled = !e.target.checked; });
+      ov.onclick = async (e) => {
+        const b = e.target.closest('[data-tr]');
+        if (!b) return;
+        if (b.dataset.tr === 'out') { ov.classList.remove('open'); ov.onclick = null; termsOpen = false; logout(); return; }
+        setBusy(okBtn, true, 'Salvando...');
+        try {
+          await api('/api/me/terms', { method: 'POST', body: { aceite: true } });
+          if (state.account) state.account.terms_ok = true;
+          ov.classList.remove('open'); ov.onclick = null; termsOpen = false;
+          toast('Obrigado! Termos aceitos ✓');
+        } catch (err) { toast(err.message, true); setBusy(okBtn, false); }
+      };
+    }
+
+    async function downloadMyData() {
+      try {
+        const res = await fetch(API + '/api/me/export', { headers: { Authorization: `Bearer ${state.token}` } });
+        if (!res.ok) throw new Error('Não foi possível gerar o arquivo agora.');
+        const blob = await res.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'meus-dados-vitrine-app.json';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        toast('Arquivo com seus dados baixado ✓');
+      } catch (err) { toast(err.message, true); }
+    }
+
+    function deleteAccountDialog() {
+      const ov = $('#dialogOverlay');
+      const dlg = $('#dialog');
+      dlg.innerHTML = `<h3 id="dlgTitle">Excluir minha conta</h3>
+        <p>Isso apaga <b>todas as suas lojas, produtos, fotos e dados de cadastro</b>. Não dá para desfazer. Pagamentos já feitos não são devolvidos fora do prazo de 7 dias.</p>
+        <label class="field"><span>Sua senha</span><input class="input" type="password" id="delPass" autocomplete="current-password" inputmode="numeric"></label>
+        <label class="field"><span>Digite a palavra EXCLUIR para confirmar</span><input class="input" id="delWord" autocapitalize="characters" autocomplete="off"></label>
+        <div class="acts"><button type="button" class="btn btn-ghost" data-dr="0">Cancelar</button>
+        <button type="button" class="btn btn-danger" data-dr="1">Excluir tudo</button></div>`;
+      ov.classList.add('open');
+      setTimeout(() => dlg.querySelector('#delPass').focus(), 60);
+      const close = () => { ov.classList.remove('open'); ov.onclick = null; };
+      ov.onclick = async (e) => {
+        if (e.target === ov) return close();
+        const b = e.target.closest('[data-dr]');
+        if (!b) return;
+        if (b.dataset.dr === '0') return close();
+        const password = dlg.querySelector('#delPass').value;
+        const confirm = dlg.querySelector('#delWord').value;
+        if (!password) return toast('Digite sua senha.', true);
+        if (confirm.trim().toUpperCase() !== 'EXCLUIR') return toast('Digite EXCLUIR para confirmar.', true);
+        setBusy(b, true, 'Excluindo...');
+        try {
+          await api('/api/me/delete-account', { method: 'POST', body: { password, confirm } });
+          close();
+          ls.del(STORE_KEY);
+          logout();
+          toast('Sua conta foi excluída. Obrigado por ter usado o Vitrine App.');
+        } catch (err) { toast(err.message, true); setBusy(b, false); }
+      };
     }
 
     function logout() {
@@ -2303,7 +2381,7 @@
     const refHideKey = () => `vitrine:ref-hide:${(state.account && state.account.id) || ''}`;
     function referralMessage() {
       const r = state.referral || {};
-      return `Oi! 😊 Tô usando o *Vitrine App* pra montar minha vitrine de achadinhos num link só (Shopee, Mercado Livre e produtos da região).\n\nÉ bem fácil e dá pra testar *7 dias grátis*, sem cartão:\n${r.link}`;
+      return `Oi! 😊 Tô usando o *Vitrine App* pra montar minha vitrine de achadinhos num link só (Shopee, Mercado Livre e produtos da região).\n\nÉ bem fácil e dá pra testar *${(state.config && state.config.trial_days) || 15} dias grátis*, sem cartão:\n${r.link}`;
     }
     function referralCard(inDock = false) {
       const r = state.referral;
@@ -2841,6 +2919,11 @@
           <label class="field"><span>Nova senha</span><input class="input" type="password" name="new_password" autocomplete="new-password" minlength="4" required placeholder="Mínimo 4 dígitos" inputmode="numeric"></label>
           <button type="submit" class="btn btn-primary btn-block" id="savePass">Atualizar senha</button>
         </form>
+        <div class="card">
+          <h2>Privacidade e dados</h2><p class="sub">Seus direitos pela LGPD. Leia os <a href="/termos.html" target="_blank" rel="noopener" style="color:#0b7fb3;font-weight:700;text-decoration:underline">Termos de Uso</a> e a <a href="/privacidade.html" target="_blank" rel="noopener" style="color:#0b7fb3;font-weight:700;text-decoration:underline">Política de Privacidade</a>.</p>
+          <button type="button" class="btn btn-soft btn-block" data-act="my-data">⬇️ Baixar meus dados</button>
+          <button type="button" class="btn btn-ghost btn-block" style="margin-top:8px;color:#c0263d" data-act="delete-account">🗑️ Excluir minha conta</button>
+        </div>
         <div class="card"><button type="button" class="btn btn-ghost btn-block" data-act="logout">${I.out}Sair do painel</button></div>`;
     }
 
@@ -3243,6 +3326,8 @@
       if (act === 'copy-tip') return copy(t.dataset.url || '', 'Link copiado! 😉');
       if (act === 'share-msg') { markShared(); return openShareMessage(); }
       if (act === 'toggle-visible') return toggleVisible(Number(t.dataset.id));
+      if (act === 'my-data') { downloadMyData(); return; }
+      if (act === 'delete-account') { deleteAccountDialog(); return; }
       if (act === 'logout') {
         if (await confirmDialog({ title: 'Sair do painel?', text: 'Você precisará da senha para entrar de novo.', ok: 'Sair' })) logout();
         return;
@@ -3452,7 +3537,7 @@
           render();
           startPing();
           history.replaceState(null, '', location.pathname);
-          toast(`🎉 Vitrine criada! Teste grátis do plano Completo por ${state.account ? state.account.trial_days_left : 7} dias. Cadastre seu 1º produto.`);
+          toast(`🎉 Vitrine criada! Teste grátis do plano Completo por ${state.account ? state.account.trial_days_left : 15} dias. Cadastre seu 1º produto.`);
         } else {
           await loadStores();
           if (state.storeId && !state.stores.some((x) => x.id === state.storeId)) state.storeId = null;

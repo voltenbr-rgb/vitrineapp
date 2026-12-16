@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Vitrine App — Todos os seus achadinhos em um link só</title>
-  <meta name="description" content="Crie sua vitrine de achadinhos com produtos da Shopee, do Mercado Livre e da sua cidade. Um link só para a bio e mensagens prontas para o direct. 7 dias grátis.">
+  <meta name="description" content="Crie sua vitrine de achadinhos com produtos da Shopee, do Mercado Livre e da sua cidade. Um link só para a bio e mensagens prontas para o direct. 15 dias grátis.">
   <meta name="theme-color" content="#0f9bd7">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Vitrine App — seus achadinhos em um link só">
-  <meta property="og:description" content="Shopee, Mercado Livre e produtos da sua cidade numa vitrine linda. Comece grátis por 7 dias.">
+  <meta property="og:description" content="Shopee, Mercado Livre e produtos da sua cidade numa vitrine linda. Comece grátis por 15 dias.">
   <link rel="icon" type="image/png" href="/icons/favicon-64.png">
   <link rel="apple-touch-icon" href="/icons/app-touch-180.png">
   <script src="/config.js"></script>
@@ -323,6 +323,10 @@
     .slug-status button { color: var(--accent-deep); text-decoration: underline; font-weight: 800; }
     .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
     .err { background: #fff1f2; color: #9f1239; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; font-weight: 700; margin-bottom: 12px; }
+    .terms-ok { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 14px; font-size: 13.5px; line-height: 1.45; color: var(--muted); cursor: pointer; }
+    .terms-ok input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--accent-deep, #0b7fb3); }
+    .terms-ok a { color: var(--accent-deep, #0b7fb3); font-weight: 700; }
+    .terms-ok.need { color: #c0263d; }
     .fine { text-align: center; color: var(--muted); font-size: 12.5px; margin: 12px 0 0; }
     .fine a { color: var(--accent-deep); font-weight: 700; }
     .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
@@ -358,7 +362,7 @@
     <section class="hero" id="topo">
       <div class="container hero-grid">
         <div>
-          <span class="pill"><span class="tag">🔥 7 dias grátis</span>Sem cartão de crédito</span>
+          <span class="pill"><span class="tag">🔥 15 dias grátis</span>Sem cartão de crédito</span>
           <span class="pill invite-pill" id="invitePill" hidden>🎁 Você recebeu um convite de um amigo!</span>
           <h1>Todos os seus achadinhos em <span class="grad">um link só</span>.</h1>
           <p class="lead">Monte sua vitrine com produtos da <b>Shopee</b>, do <b>Mercado Livre</b> e da <b>sua cidade</b>. Coloque o link na bio, responda o direct com uma mensagem pronta e venda mais — tudo pelo celular, em 2 minutos.</p>
@@ -458,7 +462,7 @@
           <p class="sub">Sem site, sem programação, sem complicação. Tudo pelo celular.</p>
         </div>
         <div class="steps reveal">
-          <div class="step"><span class="em">📝</span><h3>Crie sua conta grátis</h3><p>Escolha o nome da sua loja e o seu endereço. Seu painel abre na hora, com 7 dias para testar tudo.</p></div>
+          <div class="step"><span class="em">📝</span><h3>Crie sua conta grátis</h3><p>Escolha o nome da sua loja e o seu endereço. Seu painel abre na hora, com 15 dias para testar tudo.</p></div>
           <div class="step"><span class="em">📸</span><h3>Cadastre seus achadinhos</h3><p>Suba a foto, escreva o título e cole o link da Shopee ou do Mercado Livre. Produto seu? Diga em quais cidades entrega.</p></div>
           <div class="step"><span class="em">🚀</span><h3>Compartilhe seu link</h3><p>Coloque na bio do Instagram, no Facebook, no TikTok ou mande a mensagem pronta para quem te chamar no direct.</p></div>
         </div>
@@ -534,9 +538,9 @@
         <div class="center reveal">
           <span class="eyebrow">Preço justo</span>
           <h2 class="h2">Dois planos simples. Escolha o seu.</h2>
-          <p class="sub">Teste tudo de graça por <b data-trial>7</b> dias. Só continue se fizer sentido para você.</p>
+          <p class="sub">Teste tudo de graça por <b data-trial>15</b> dias. Só continue se fizer sentido para você.</p>
         </div>
-        <div class="trial-strip reveal">🎁 <b>Teste grátis por <span data-trial>7</span> dias com tudo do plano Completo liberado.</b> Depois, escolha o plano que fizer sentido para você.</div>
+        <div class="trial-strip reveal">🎁 <b>Teste grátis por <span data-trial>15</span> dias com tudo do plano Completo liberado.</b> Depois, escolha o plano que fizer sentido para você.</div>
         <div class="pricing reveal">
           <div class="price-card">
             <h3>Essencial</h3>
@@ -571,7 +575,7 @@
               <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><span>Edite os textos dos modelos do seu jeito</span></li>
               <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><span>Troque de loja com um toque no painel</span></li>
             </ul>
-            <button type="button" class="btn btn-primary btn-block" data-signup><span>Começar meus <span data-trial>7</span> dias grátis</span></button>
+            <button type="button" class="btn btn-primary btn-block" data-signup><span>Começar meus <span data-trial>15</span> dias grátis</span></button>
           </div>
         </div>
         <p class="price-note">Sem cartão de crédito. Sem fidelidade. Você escolhe o plano só no fim do teste.</p>
@@ -588,8 +592,8 @@
         </div>
         <div class="faq reveal">
           <details><summary>Preciso saber mexer com site ou programação?</summary><p>Não. Você só preenche nome, foto e link de cada produto. A vitrine fica pronta sozinha, bonita no celular e no computador.</p></details>
-          <details><summary>Preciso cadastrar cartão para testar?</summary><p>Não. Você cria a conta e usa tudo por 7 dias grátis. Depois, se quiser continuar, é só escolher o Essencial ou o Completo.</p></details>
-          <details><summary>Qual a diferença entre o Essencial e o Completo?</summary><p>O Essencial tem 1 loja, o modelo de oferta 🔥 Destaque do dia e 15 buscas automáticas por hora. O Completo tem até 3 lojas (ótimo para separar nichos), os 3 modelos de mensagem com textos editáveis, 30 buscas por hora, o cadastro de até 10 produtos de uma vez e o estilo Landing (a vitrine com cara de site). Durante os 7 dias de teste grátis você usa tudo do Completo, para conhecer antes de escolher.</p></details>
+          <details><summary>Preciso cadastrar cartão para testar?</summary><p>Não. Você cria a conta e usa tudo por 15 dias grátis. Depois, se quiser continuar, é só escolher o Essencial ou o Completo.</p></details>
+          <details><summary>Qual a diferença entre o Essencial e o Completo?</summary><p>O Essencial tem 1 loja, o modelo de oferta 🔥 Destaque do dia e 15 buscas automáticas por hora. O Completo tem até 3 lojas (ótimo para separar nichos), os 3 modelos de mensagem com textos editáveis, 30 buscas por hora, o cadastro de até 10 produtos de uma vez e o estilo Landing (a vitrine com cara de site). Durante os 15 dias de teste grátis você usa tudo do Completo, para conhecer antes de escolher.</p></details>
           <details><summary>Funciona com link de afiliado da Shopee e do Mercado Livre?</summary><p>Sim! Cole o seu link de afiliado em cada produto. O cliente clica em "Ver oferta" e compra direto no site parceiro.</p></details>
           <details><summary>Posso vender produtos meus, da minha cidade?</summary><p>Pode. Marque "produto físico", informe as cidades onde entrega e o cliente faz o pedido direto pelo seu WhatsApp.</p></details>
           <details><summary>Consigo esconder um produto sem apagar?</summary><p>Sim. No painel, toque no ícone de olho e o produto some da vitrine. Toque de novo e ele volta.</p></details>
@@ -598,7 +602,7 @@
           <details><summary>O preço dos produtos atualiza sozinho?</summary><p>Sim. Nos produtos da Shopee e do Mercado Livre, o sistema confere o preço uma vez por dia e atualiza a vitrine. Você não precisa ficar editando.</p></details>
           <details><summary>Funciona no celular? Tem aplicativo?</summary><p>Tudo funciona pelo celular. E o painel pode ser instalado como aplicativo na tela inicial, com o botão "Instalar app" — sem precisar baixar nada da loja.</p></details>
           <details><summary>Posso cancelar quando quiser?</summary><p>Pode. Não tem fidelidade nem multa: você paga mês a mês (Pix ou cartão). Se não renovar, a vitrine só fica pausada e seus produtos continuam guardados.</p></details>
-          <details><summary>O que acontece depois dos 7 dias?</summary><p>Sua vitrine fica pausada até você assinar. Se você criou mais de uma loja no teste e escolher o Essencial, a primeira loja continua no ar e as outras ficam pausadas (nada é apagado) — mudou para o Completo, elas voltam na hora. Seus produtos continuam salvos e voltam na hora quando o plano é ativado.</p></details>
+          <details><summary>O que acontece depois dos 15 dias?</summary><p>Sua vitrine fica pausada até você assinar. Se você criou mais de uma loja no teste e escolher o Essencial, a primeira loja continua no ar e as outras ficam pausadas (nada é apagado) — mudou para o Completo, elas voltam na hora. Seus produtos continuam salvos e voltam na hora quando o plano é ativado.</p></details>
         </div>
         <div class="faq-help reveal">
           <a class="btn btn-ghost" href="#" data-support>💬 Ainda com dúvida? Chama no WhatsApp</a>
@@ -626,12 +630,14 @@
         <a href="#preco">Preço</a>
         <a href="#duvidas">Dúvidas</a>
         <a href="#" id="supportLink">Suporte</a>
+        <a href="/termos.html">Termos</a>
+        <a href="/privacidade.html">Privacidade</a>
       </nav>
     </div>
   </footer>
 
   <div class="sticky-cta" id="stickyCta">
-    <div><b>7 dias grátis</b>Planos a partir de R$ <span data-price>19,90</span>/mês</div>
+    <div><b>15 dias grátis</b>Planos a partir de R$ <span data-price>19,90</span>/mês</div>
     <button type="button" class="btn btn-primary" data-signup>Começar grátis</button>
   </div>
 
@@ -640,7 +646,7 @@
     <div class="sheet">
       <div class="grab"></div>
       <div class="sheet-head">
-        <div><h3 id="signupTitle">Crie sua vitrine grátis</h3><p><span data-trial>7</span> dias para testar tudo. Sem cartão.</p></div>
+        <div><h3 id="signupTitle">Crie sua vitrine grátis</h3><p><span data-trial>15</span> dias para testar tudo. Sem cartão.</p></div>
         <button type="button" class="x-btn" data-close aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <form id="signupForm" novalidate>
@@ -675,6 +681,7 @@
             <option value="google">Google</option>
             <option value="outro">Outro</option>
           </select></label>
+        <label class="terms-ok"><input type="checkbox" name="aceite" id="aceite" required><span>Li e aceito os <a href="/termos.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
         <div class="hp" aria-hidden="true"><label>Site <input name="website" tabindex="-1" autocomplete="off"></label></div>
         <button type="submit" class="btn btn-primary btn-block" id="signupBtn">Criar minha vitrine</button>
         <p class="fine">Já tem conta? <a href="/dashboard.html">Entrar no painel</a></p>
@@ -794,7 +801,7 @@
       if (!cfg) return;
       const price = cfg.plan_price || '19,90';
       document.querySelectorAll('[data-price]').forEach((el) => { el.textContent = price; });
-      document.querySelectorAll('[data-trial]').forEach((el) => { el.textContent = cfg.trial_days || 7; });
+      document.querySelectorAll('[data-trial]').forEach((el) => { el.textContent = cfg.trial_days || 15; });
       const priceC = cfg.plan_price_complete || '29,90';
       document.querySelectorAll('[data-price-complete]').forEach((el) => { el.textContent = priceC; });
       const day = (v) => ((Number(String(v).replace(/\./g, '').replace(',', '.')) || 0) / 30).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -925,6 +932,8 @@
       e.preventDefault();
       showError('');
       const body = Object.fromEntries(new FormData(form));
+      body.aceite = !!$('#aceite').checked;
+      $('.terms-ok').classList.remove('need');
       body.source = { utm_source: origin.utm_source || (indica ? 'indicacao' : ''), utm_campaign: origin.utm_campaign, referrer: origin.referrer };
       if (indica) body.indica = indica;
       if (!body.store_name.trim()) return showError('Digite o nome da sua loja.');
@@ -932,6 +941,7 @@
       if (slugOk === false) return showError('Esse endereço já está em uso. Escolha outro.');
       if (String(body.whatsapp).replace(/\D/g, '').length < 10) return showError('Digite seu WhatsApp com DDD.');
       if (String(body.password).length < 4) return showError('A senha precisa ter pelo menos 4 dígitos.');
+      if (!body.aceite) { $('.terms-ok').classList.add('need'); return showError('Para criar sua conta, marque que aceita os Termos de Uso e a Política de Privacidade.'); }
       const btn = $('#signupBtn');
       const label = btn.innerHTML;
       btn.disabled = true;

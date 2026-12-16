@@ -485,7 +485,7 @@
       $('#chips').innerHTML = FILTERS.map((f) => `<button type="button" class="chip" data-filter="${f.id}" aria-pressed="${state.filter === f.id}">${esc(f.label)}<b>${counts[f.id]}</b></button>`).join('');
 
       const list = filtered();
-      $('#list').innerHTML = list.length ? list.map(card).join('') : `<div class="empty"><strong>${state.tenants.length ? 'Nenhuma loja encontrada' : 'Nenhuma loja cadastrada ainda'}</strong>${state.tenants.length ? 'Ajuste a busca ou o filtro.' : 'Clique em "+ Nova loja" para criar a primeira com 7 dias grátis.'}</div>`;
+      $('#list').innerHTML = list.length ? list.map(card).join('') : `<div class="empty"><strong>${state.tenants.length ? 'Nenhuma loja encontrada' : 'Nenhuma loja cadastrada ainda'}</strong>${state.tenants.length ? 'Ajuste a busca ou o filtro.' : 'Clique em "+ Nova loja" para criar a primeira com 15 dias grátis.'}</div>`;
     }
 
     function dueInfo(t) {
