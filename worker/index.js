@@ -2863,6 +2863,7 @@ async function adminAccountView(env, base, a, storesByAccount) {
     stores,
     source: a.source || '',
     campaign: a.campaign || '',
+    ref_link: a.ref_code ? `${base}/?indica=${encodeURIComponent(a.ref_code)}` : '',
     store_count: stores.length,
     product_count: stores.reduce((n, t) => n + t.product_count, 0),
     views: stores.reduce((n, t) => n + t.views, 0),

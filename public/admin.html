@@ -54,6 +54,11 @@
     .btn-ok { background: #dcfce7; color: #166534; }
     .btn-danger { background: #ffe4e6; color: #9f1239; }
     .btn-wa { background: var(--wa-deep); color: #fff; }
+    .msg-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+    .msg-chip { border: 1px solid var(--line, #e3e8f2); background: #fff; border-radius: 999px; padding: 8px 12px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; color: inherit; }
+    .msg-chip.on { background: #0b1430; color: #fff; border-color: #0b1430; }
+    .msg-chip em { font-style: normal; font-size: 11px; background: #22c55e; color: #fff; border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
+    textarea.msg-text { font-family: inherit; height: auto; min-height: 240px; padding: 12px 14px; line-height: 1.45; resize: vertical; font-size: 14px; }
     .btn-sm { height: 36px; padding: 0 11px; border-radius: 11px; font-size: 12.5px; }
     .btn-block { width: 100%; }
     .icon-btn { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--field); color: var(--ink-2); }
@@ -527,7 +532,7 @@
         <div class="tacts">
           <button type="button" class="btn btn-sm btn-ok" data-act="activate" data-id="${esc(t.id)}">✓ ${t.status === 'active' ? 'Renovar' : 'Liberar'} acesso</button>
           <button type="button" class="btn btn-sm btn-soft" data-act="trial" data-id="${esc(t.id)}">+7 dias teste</button>
-          <button type="button" class="btn btn-sm btn-wa" data-act="charge" data-id="${esc(t.id)}">${WA}Cobrar</button>
+          <button type="button" class="btn btn-sm btn-wa" data-act="msgs" data-id="${esc(t.id)}">${WA}Mensagens</button>
           <button type="button" class="btn btn-sm btn-ghost" data-act="password" data-id="${esc(t.id)}">🔑 Senha</button>
           <button type="button" class="btn btn-sm btn-ghost" data-act="more" data-id="${esc(t.id)}" aria-label="Mais ações">•••</button>
         </div>
@@ -1257,6 +1262,101 @@
       return lines.join('\n');
     }
 
+    /* ---------------- Mensagens prontas (WhatsApp) ---------------- */
+    const firstName = (t) => (t.owner_name ? ' ' + String(t.owner_name).trim().split(/\s+/)[0] : '');
+    const siteBase = (t) => { try { return new URL(t.store_url).origin; } catch { return 'https://vitrineapp.pages.dev'; } };
+    function readyMessages(t) {
+      const hi = `Oi${firstName(t)}! Tudo bem? 😊`;
+      const loja = `🛍️ ${t.store_url}`;
+      const painel = `🔐 Painel: ${siteBase(t)}/dashboard`;
+      const plano = PLAN_NAME[t.plan] || 'Essencial';
+      const ref = t.ref_link || '';
+      return [
+        { id: 'welcome', icon: '👋', title: 'Boas-vindas', when: t.status === 'trial', text: [
+          hi, '',
+          `Seja bem-vinda(o) ao *Vitrine App*! Sua vitrine *${t.store_name}* já está no ar 🎉`, '',
+          'Pra começar com o pé direito:',
+          '1️⃣ Cole o link de um produto da Shopee ou do Mercado Livre em *Novo produto* — foto, preço e desconto vêm sozinhos.',
+          '2️⃣ Coloque sua foto e a cor da sua loja em *Vitrine*.',
+          '3️⃣ Compartilhe o link da sua loja no Status, na bio e no seu grupo.', '',
+          loja, painel, '',
+          'Qualquer dúvida, é só me chamar aqui. Tô junto! 🚀',
+        ] },
+        { id: 'trial_end', icon: '⏳', title: 'Teste acabando', when: t.status === 'trial' && Number(t.trial_days_left) <= 4, text: [
+          hi, '',
+          `Seu teste grátis da vitrine *${t.store_name}* termina em *${fmtDate(t.trial_ends_at)}*.`,
+          'Pra sua loja continuar no ar, sem perder nenhum produto, é só escolher um plano:',
+          `• *Essencial* (1 loja): R$ ${state.planPrice}/mês`,
+          `• *Completo* (até 3 lojas, cadastro de vários links de uma vez e estilo Landing): R$ ${state.planPriceComplete}/mês`, '',
+          'Você pode assinar pelo painel em *Conta*, ou me fala qual prefere que eu te ajudo 😉', '',
+          loja,
+        ] },
+        { id: 'renew', icon: '🔔', title: 'Renovação', when: t.status === 'active', text: [
+          hi, '',
+          t.paid_until ? `Passando pra lembrar que o plano *${plano}* da vitrine *${t.store_name}* vence em *${fmtDate(t.paid_until)}*.` : `Passando pra lembrar da renovação do plano *${plano}* da vitrine *${t.store_name}*.`,
+          `Pra manter tudo no ar é só renovar pelo painel em *Conta* (R$ ${planPriceOf(t.plan)}/mês). Se renovar antes, os dias que faltam são somados. 👍`, '',
+          painel, '',
+          'Qualquer coisa, me chama!',
+        ] },
+        { id: 'expired', icon: '😢', title: 'Plano venceu', when: t.status === 'expired', text: [
+          hi, '',
+          `Vi que a vitrine *${t.store_name}* está pausada porque o período terminou.`,
+          '*Nada foi apagado*: seus produtos e configurações continuam guardados e voltam na hora quando você renovar.', '',
+          `É só entrar no painel e renovar em *Conta* (a partir de R$ ${state.planPrice}/mês).`, painel, '',
+          'Se aconteceu alguma coisa ou ficou alguma dúvida, me conta. Quero te ajudar a voltar a vender! 💪',
+        ] },
+        { id: 'paid', icon: '✅', title: 'Pagamento confirmado', when: false, text: [
+          hi, '',
+          `Pagamento confirmado! ✅ Seu plano *${plano}* está ativo${t.paid_until ? ` até *${fmtDate(t.paid_until)}*` : ''}.`,
+          `Sua vitrine *${t.store_name}* segue no ar:`, loja, '',
+          'Muito obrigado pela confiança! 🙏',
+        ] },
+        { id: 'refer', icon: '🎁', title: 'Indique e ganhe', when: t.status === 'active', text: [
+          hi, '',
+          'Sabia que você pode ganhar *1 mês grátis* no Vitrine App? 🎁',
+          'É só indicar um amigo: quando ele assinar um plano, você ganha 1 mês por conta da casa.', '',
+          ref ? `Seu link de indicação:\n👉 ${ref}` : 'Seu link de indicação fica no painel, no card *Indique e ganhe*.', '',
+          'Conhece alguém que vende achadinhos ou quer começar como afiliado? Manda pra ele! 😉',
+        ] },
+        { id: 'checkin', icon: '💬', title: 'Como está indo?', when: false, text: [
+          hi, '',
+          `Como está indo a vitrine *${t.store_name}*? Já conseguiu cadastrar seus produtos?`,
+          'Se travou em alguma parte ou tem alguma ideia de melhoria, me conta aqui. Sua opinião me ajuda muito! 🙌', '',
+          loja,
+        ] },
+      ].map((m) => ({ ...m, text: m.text.join('\n') }));
+    }
+
+    function messagesModal(t) {
+      const list = readyMessages(t);
+      const daysTo = (d) => (d ? Math.ceil((new Date(d) - Date.now()) / 86400000) : 999);
+      const sugId = t.status === 'expired' ? 'expired'
+        : t.status === 'trial' ? (Number(t.trial_days_left) <= 4 ? 'trial_end' : 'welcome')
+        : daysTo(t.paid_until) <= 7 ? 'renew' : 'refer';
+      const sug = list.find((m) => m.id === sugId) || list[0];
+      let cur = sug.id;
+      $('#modal').classList.add('wide');
+      const draw = () => {
+        const m = list.find((x) => x.id === cur);
+        openModal(`${head('Mensagens prontas', `${t.owner_name || 'Cliente'} · ${fmtPhone(t.whatsapp)}`)}
+          <div class="msg-chips">${list.map((x) => `<button type="button" class="msg-chip ${x.id === cur ? 'on' : ''}" data-msg="${x.id}">${x.icon} ${esc(x.title)}${x.id === sug.id ? ' <em>sugerida</em>' : ''}</button>`).join('')}</div>
+          <label class="field"><span>Mensagem (pode editar antes de enviar)</span>
+            <textarea class="input msg-text" id="msgText" rows="12">${esc(m.text)}</textarea></label>
+          <div class="acts"><button type="button" class="btn btn-ghost" data-msgcopy>📋 Copiar</button>
+            <button type="button" class="btn btn-wa" data-msgsend ${t.whatsapp ? '' : 'disabled'}>${WA}Enviar no WhatsApp</button></div>`);
+        $('#modal').classList.add('wide');
+        const modal = $('#modal');
+        modal.querySelectorAll('[data-msg]').forEach((b) => b.addEventListener('click', () => { cur = b.dataset.msg; draw(); }));
+        modal.querySelector('[data-msgsend]').addEventListener('click', () => {
+          window.open(waLink(t.whatsapp, $('#msgText').value), '_blank', 'noopener');
+        });
+        modal.querySelector('[data-msgcopy]').addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText($('#msgText').value); toast('Mensagem copiada'); } catch { toast('Não foi possível copiar', true); }
+        });
+      };
+      draw();
+    }
+
     /* ---------------- Eventos ---------------- */
     document.addEventListener('click', async (e) => {
       const ov = $('#overlay');
@@ -1280,6 +1380,7 @@
           }
           break;
         case 'charge': if (t) window.open(waLink(t.whatsapp, chargeMessage(t)), '_blank', 'noopener'); break;
+        case 'msgs': if (t) messagesModal(t); break;
         case 'more': if (t) moreModal(t); break;
         case 'password': if (t) passwordModal(t); break;
         case 'settings': settingsModal(); break;
