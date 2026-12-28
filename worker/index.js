@@ -2233,6 +2233,37 @@ async function handleCheckSlug(env, url) {
   return json({ id, available: false, reason: 'Este endereço já está em uso.', suggestion });
 }
 
+// Consulta pública de preço (para páginas de produto fora da vitrine).
+// GET /api/preco?link=<link da Shopee ou do Mercado Livre>
+// Usa o mesmo cache de 6 h das vitrines; buscas novas são limitadas por IP para não gastar a cota das APIs.
+async function handlePublicPrice(request, env) {
+  const link = new URL(request.url).searchParams.get('link') || '';
+  if (!link.trim()) throw new HttpError(400, 'Informe o link do produto: /api/preco?link=...');
+  const ipKey = `preco:${clientIp(request)}`;
+  await checkLocked(env, [ipKey]).catch(() => {
+    throw new HttpError(429, 'Muitas consultas novas desta conexão. Tente de novo em 1 hora.', { code: 'rate_limit' });
+  });
+  const p = await lookupProduct(env, link);
+  if (!p.cached) await registerFail(env, ipKey, { max: 60, windowMin: 60, lockMin: 60 }).catch(() => {});
+  const price = Number(p.price) || null;
+  const original = Number(p.original_price) > (price || 0) ? Number(p.original_price) : null;
+  const brl = (v) => (v ? v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : null);
+  return json({
+    ok: true,
+    plataforma: p.platform,
+    titulo: p.title || '',
+    preco: price,
+    preco_texto: brl(price),
+    preco_de: original,
+    preco_de_texto: brl(original),
+    desconto: price && original ? Math.round((1 - price / original) * 100) : null,
+    nota: Number(p.rating) > 0 ? Number(p.rating) : null,
+    avaliacoes: Number(p.rating_count) > 0 ? Number(p.rating_count) : null,
+    imagem: p.image_url || null,
+    loja: p.shop_name || null,
+  }, 200, { 'Cache-Control': 'public, max-age=900' });
+}
+
 // Cadastro aberto: cria a conta (teste grátis com tudo do plano Completo) + a primeira loja.
 async function handleRegister(request, env) {
   const body = await readJson(request);
@@ -3636,6 +3667,7 @@ async function routeApi(request, env, path, ctx = null) {
   if (path === '/api/health' && method === 'GET') return json({ ok: true, time: nowIso() });
   await ensureSchema(env);
   if (path === '/api/config' && method === 'GET') return handleConfig(request, env);
+  if (path === '/api/preco' && method === 'GET') return handlePublicPrice(request, env);
   if (path === '/api/hub/resumo' && method === 'GET') return handleHubResumo(request, env);
   if ((m = path.match(/^\/api\/store\/([^/]+)$/)) && method === 'GET') return handleStore(request, env, decodeURIComponent(m[1]), ctx);
   if ((m = path.match(/^\/api\/store\/([^/]+)\/hit$/)) && method === 'POST') return handleStoreHit(request, env, decodeURIComponent(m[1]));
@@ -3843,6 +3875,8 @@ export default {
       response = new Response(response.body, response);
       for (const [k, v] of Object.entries(cors)) response.headers.set(k, v);
     }
+    // Consulta pública de preço: qualquer página (de qualquer site) pode usar.
+    if (path === '/api/preco') response.headers.set('Access-Control-Allow-Origin', '*');
     return response;
   },
 };
