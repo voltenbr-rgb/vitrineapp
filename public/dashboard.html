@@ -59,6 +59,76 @@
     @media (min-width: 720px) { .wrap { padding: 28px 24px calc(120px + var(--safe-bottom)); } }
 
     /* ---------- Componentes ---------- */
+    /* ---------------- Prospecção ---------------- */
+    .px-entry { margin-top: 14px; display: grid; gap: 12px; border: 2px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+    .px-entry p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .px-tpls summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--muted); padding: 4px 0; }
+    .px-tpls .store-pick { margin-top: 8px; }
+    .px-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--card); padding: 5px; border-radius: 14px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    .px-tabs button { height: 40px; border: 0; border-radius: 10px; background: transparent; font: inherit; font-weight: 800; font-size: 14px; color: var(--muted); cursor: pointer; }
+    .px-tabs button.on { background: #0b1430; color: #fff; }
+    .px-card { margin-bottom: 14px; }
+    .px-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .px-head h2 { margin: 0; }
+    .px-seg { display: flex; gap: 4px; background: #f1f4f9; border-radius: 10px; padding: 3px; }
+    .px-seg button { border: 0; background: transparent; font: inherit; font-size: 12px; font-weight: 700; padding: 6px 9px; border-radius: 8px; color: var(--muted); cursor: pointer; }
+    .px-seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .px-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .px-tiles div { background: #f6f8fc; border-radius: 14px; padding: 12px; }
+    .px-tiles b { display: block; font-size: 24px; letter-spacing: -.02em; }
+    .px-tiles span { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .px-funnel .fr { display: grid; grid-template-columns: 92px 1fr auto; gap: 8px; align-items: center; font-size: 12px; margin: 6px 0; }
+    .px-funnel i { height: 10px; background: #eef2f8; border-radius: 999px; overflow: hidden; }
+    .px-funnel em { display: block; height: 100%; background: linear-gradient(90deg, #16a6e0, #6d5dfc); border-radius: 999px; }
+    .px-funnel b { font-size: 12px; white-space: nowrap; }
+    .px-mini { font-size: 12px; color: var(--muted); margin: 10px 0 6px; }
+    .px-bars { display: flex; align-items: flex-end; gap: 2px; height: 70px; }
+    .px-bars i { flex: 1; background: linear-gradient(180deg, #6d5dfc, #16a6e0); border-radius: 3px 3px 0 0; min-height: 2px; }
+    .px-grid { display: grid; grid-template-columns: 1fr; gap: 0 10px; }
+    @media (min-width: 640px) { .px-grid { grid-template-columns: 1fr 1fr; } .px-tiles { grid-template-columns: repeat(4, 1fr); } }
+    .px-colors { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 14px; }
+    .px-colors button { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px #d8dde8; cursor: pointer; padding: 0; font-size: 10px; font-weight: 800; color: var(--muted); background: #fff; }
+    .px-colors button.on { box-shadow: 0 0 0 3px #0b1430; }
+    .px-paste { margin-top: 14px; border-top: 1px dashed #dfe5ef; padding-top: 12px; }
+    .px-paste summary { cursor: pointer; font-weight: 800; font-size: 13px; letter-spacing: .02em; }
+    .px-paste textarea { height: auto; min-height: 130px; padding: 12px; margin: 10px 0; font-family: inherit; line-height: 1.4; }
+    .px-found { font-weight: 700; margin: 14px 0 8px; }
+    .px-person { display: flex; gap: 10px; padding: 10px; border: 1px solid #e6ebf3; border-radius: 14px; margin-bottom: 8px; }
+    .px-person.off { opacity: .55; }
+    .px-person .ck input { width: 20px; height: 20px; margin-top: 2px; }
+    .px-person .pi { flex: 1; min-width: 0; display: grid; gap: 2px; }
+    .px-person small { color: var(--muted); font-size: 12px; }
+    .px-person .px-kind { height: 36px; font-size: 13px; margin-top: 6px; }
+    .px-nowa { color: #c2410c; font-weight: 700; }
+    .px-warn { color: #b45309; font-size: 13px; font-weight: 600; }
+    .px-search { box-shadow: none; background: #f3f6fb; }
+    .px-search input { flex: 1; border: 0; background: transparent; font: inherit; font-size: 14px; outline: none; min-width: 0; }
+    .px-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none; }
+    .px-chips button { flex: none; border: 1px solid #e3e8f2; background: #fff; border-radius: 999px; padding: 7px 11px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; color: var(--ink); }
+    .px-chips button b { color: var(--muted); font-weight: 800; margin-left: 2px; }
+    .px-chips button.on { background: #0b1430; color: #fff; border-color: #0b1430; }
+    .px-chips button.on b { color: #9fb3d9; }
+    .px-item { border: 1px solid #e6ebf3; border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+    .px-item.hot { border-color: #fdba74; background: #fffaf5; }
+    .px-top { display: flex; gap: 10px; align-items: flex-start; }
+    .px-dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 5px; flex: none; }
+    .px-name { flex: 1; min-width: 0; display: grid; gap: 1px; }
+    .px-name b { font-size: 15px; }
+    .px-name small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .px-badge { flex: none; font-size: 11px; font-weight: 800; background: #ffedd5; color: #c2410c; padding: 4px 8px; border-radius: 999px; }
+    .px-badge.ok { background: #dcfce7; color: #15803d; }
+    .px-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; font-weight: 600; margin: 8px 0 2px; }
+    .px-last { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+    .px-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+    .px-acts .btn { height: 34px; font-size: 12.5px; padding: 0 10px; text-decoration: none; display: inline-flex; align-items: center; }
+    .px-sent { background: #e5e7eb; color: #4b5563; }
+    .px-del { margin-left: auto; }
+    .px-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 16px 0; }
+    .px-set summary { cursor: pointer; font-weight: 800; }
+    .px-count { font-size: 12px; font-weight: 800; color: var(--muted); background: #f1f4f9; padding: 3px 8px; border-radius: 999px; }
+    .px-count.over { background: #fee2e2; color: #b91c1c; }
+    .px-text { background: #e9fbe5; border-radius: 4px 14px 14px 14px; padding: 12px 14px; font-size: 14px; line-height: 1.45; margin-bottom: 10px; word-break: break-word; }
+    .px-edit { height: auto; min-height: 180px; padding: 12px; margin-bottom: 10px; font-family: inherit; line-height: 1.4; }
     .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
     .card + .card { margin-top: 14px; }
     .mode-pick { display: grid; gap: 8px; margin: 2px 0 14px; }
@@ -1961,9 +2031,11 @@
     function renderStores() {
       const a = state.account || {};
       const p = plan();
-      const canAdd = state.stores.length < p.stores && !isExpired();
+      const real = state.stores.filter((st) => !st.is_template);
+      const canAdd = real.length < p.stores && !isExpired();
+      if (a.is_master) { try { localStorage.setItem('vitrine:owner', '1'); document.cookie = 'vitrine_owner=1; path=/; max-age=31536000; SameSite=Lax'; } catch { /* ok */ } }
       const colors = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#16a6e0');
-      const cards = state.stores.map((st) => {
+      const card = (st) => {
         const img = safeImg(st.avatar_url);
         return `<button type="button" class="store-pick" data-act="open-store" data-id="${esc(st.id)}">
           <span class="sav" style="background:${colors(st.theme_color)}">${img ? `<img src="${esc(img)}" alt="">` : esc(initials(st.store_name))}</span>
@@ -1971,17 +2043,23 @@
             <span class="wk">7 dias: ${nfmt(st.week_views)} visitas · <u>${nfmt(st.week_clicks)} cliques</u>${st.week_orders ? ` · ${nfmt(st.week_orders)} pedidos` : ''}</span></span>
           ${miniPerf(st.week)}
           <span class="go">Abrir ›</span></button>`;
-      }).join('');
+      };
+      const cards = real.map(card).join('');
+      const tpls = state.stores.filter((st) => st.is_template);
+      const prospect = a.is_master ? `<div class="card px-entry"><div><strong>🎯 Prospecção</strong><p>Prévias de vitrine para mandar a quem ainda não é cliente, com números e mensagens prontas.</p></div>
+          <div class="grid-2"><button type="button" class="btn btn-primary" data-act="prospect" data-v="previas">Prévias</button><button type="button" class="btn btn-soft" data-act="prospect" data-v="msgs">Mensagens</button></div>
+          ${tpls.length ? `<details class="px-tpls"><summary>Vitrines-modelo (${tpls.length}) · edite fotos e produtos aqui</summary>${tpls.map(card).join('')}</details>` : ''}</div>` : '';
       const upsell = !canAdd && p.id === 'basic' && !isExpired()
         ? `<div class="upsell"><strong>⭐ Quer mais lojas?</strong><p>No plano Completo (R$ ${esc(priceOf('complete'))}/mês) você tem até 3 lojas, os 3 modelos de mensagem editáveis e 30 buscas automáticas por hora.</p>
             <button type="button" class="btn btn-sm btn-primary" data-act="upgrade">Quero o Completo</button></div>` : '';
       return `<div class="stores-head"><div><h1>Minhas lojas</h1>
-          <p>${esc(planName(a))} · ${Math.min(state.stores.length, p.stores)} de ${p.stores} ${p.stores === 1 ? 'loja' : 'lojas'}${state.stores.length > p.stores ? ` · ${state.stores.length - p.stores} pausada${state.stores.length - p.stores > 1 ? 's' : ''}` : ''}</p></div>
+          <p>${esc(planName(a))} · ${Math.min(real.length, p.stores)} de ${p.stores} ${p.stores === 1 ? 'loja' : 'lojas'}${real.length > p.stores ? ` · ${real.length - p.stores} pausada${real.length - p.stores > 1 ? 's' : ''}` : ''}</p></div>
           <div style="display:flex;gap:8px;align-items:center;margin-left:auto">${installBtn()}<button type="button" class="btn btn-sm btn-ghost" data-act="logout">${I.out}Sair</button></div></div>
         ${tempPassNotice()}
         ${planBanner()}
         ${referralCard()}
         ${learnBlock()}
+        ${prospect}
         <div style="margin-top:14px">${cards}</div>
         ${canAdd ? `<button type="button" class="store-new" data-act="new-store">+ Nova loja</button>` : ''}
         ${upsell}`;
@@ -2928,8 +3006,9 @@
     }
 
     function render() {
-      document.querySelector('.tabbar').hidden = state.view === 'stores';
+      document.querySelector('.tabbar').hidden = state.view === 'stores' || state.view === 'prospect';
       if (state.view === 'stores') { main.innerHTML = renderStores(); return; }
+      if (state.view === 'prospect') { main.innerHTML = renderProspect(); return; }
       if (!state.tenant) return;
       document.querySelectorAll('.tabbar [data-tab]').forEach((b) => {
         const current = b.dataset.tab === state.tab || (b.dataset.tab === 'new' && state.tab === 'form');
@@ -2952,6 +3031,492 @@
       render();
       window.scrollTo({ top: 0 });
     }
+
+    /* ================= Prospecção (só contas master) ================= */
+    const PV_PALETTE = ['#ec4899', '#e11d48', '#f97316', '#eab308', '#16a34a', '#16a6e0', '#6d5dfc'];
+    const PV_GENERIC = /^(achadinhos?|achados|loja( de [a-zà-ú ]+)?|lojinha|roupas?|moda( feminina| masculina| infantil)?|cosm[eé]ticos?|maquiagem|doces?|bolos?|confeitaria|salgados?|variedades|acess[oó]rios|semijoias?|bijuterias?|perfumaria|perfumes?|calçados|presentes|artesanato|papelaria|utilidades)$/i;
+    const pvState = { data: null, tab: 'previas', filter: 'all', q: '', days: 30, parsed: null, person: '' };
+
+    function pvPhone(v) {
+      let d = String(v || '').replace(/\D/g, '');
+      if (d.startsWith('55') && d.length >= 12) d = d.slice(2);
+      d = d.replace(/^0+/, '');
+      if (d.length < 8) return '';
+      if (d.length === 8 || d.length === 9) d = '67' + d;
+      if (d.length === 10 && /^[6-9]/.test(d.slice(2))) d = d.slice(0, 2) + '9' + d.slice(2);
+      if (d.length !== 10 && d.length !== 11) return '';
+      return '55' + d;
+    }
+    function pvPhoneFmt(v) {
+      const d = String(v || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+      if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+      if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+      return '';
+    }
+    function pvIg(v) {
+      let h = String(v || '').trim();
+      if (!h || /^n[aã]o informado$/i.test(h)) return '';
+      h = h.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[/?#].*$/, '').replace(/^@/, '').trim();
+      return /^[a-zA-Z0-9._]{1,30}$/.test(h) ? h.toLowerCase() : '';
+    }
+    function pvKind(text) {
+      const t = String(text || '').toLowerCase();
+      if (/achadinh|afiliad|shopee|mercado ?livre|achados/.test(t)) return 'achadinhos';
+      if (/roupa|moda|vestu|boutique|cosm[eé]t|maquia|make|beleza|semijoia|bijou|acess[oó]ri|cal[cç]ado|perfum/.test(t)) return 'moda';
+      if (/doce|bolo|confeit|brigadeir|torta|salgad|encomenda|cupcake|brownie|chocolate|p[aã]o de mel/.test(t)) return 'doces';
+      return 'lojinha';
+    }
+    const pvFirst = (v) => String(v || '').trim().split(/\s+/)[0] || '';
+    const pvNorm = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+    // Lê uma pessoa ou uma lista inteira colada do Instagram (ignora a conversa em volta).
+    function pvParse(raw) {
+      const LABELS = [
+        [/^(neg[oó]cio|empresa|loja|marca|nome do neg[oó]cio|nome da loja)$/i, 'business'],
+        [/^(nome|respons[aá]vel|pessoa|dona|dono|propriet[aá]ri[oa])$/i, 'person'],
+        [/^(whats\s?app|whats|zap|telefone|celular|fone|contato|tel)$/i, 'whatsapp'],
+        [/^(instagram|insta|ig|perfil)$/i, 'instagram'],
+        [/^(cidade|local|localiza[cç][aã]o|endere[cç]o)$/i, 'city'],
+        [/^(ramo|segmento|categoria|nicho|tipo)$/i, 'ramo'],
+      ];
+      const labelOf = (line) => {
+        const m = line.match(/^\s*(?:[-•*▪️➡️✅🔹\d.)]+\s*)?\**([A-Za-zÀ-ú ]{2,24}?)\**\s*:\s*(.*)$/);
+        if (!m) return null;
+        const hit = LABELS.find(([re]) => re.test(m[1].trim()));
+        return hit ? { key: hit[1], value: m[2].trim().replace(/^\*+|\*+$/g, '').trim() } : null;
+      };
+      const lines = String(raw || '').split(/\r?\n/).map((l) => l.trim());
+      const out = [];
+      let cur = null;
+      let header = '';
+      const push = () => { if (cur && (cur.business || cur.person || cur.header)) out.push(cur); cur = null; };
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (!line) continue;
+        const lab = labelOf(line);
+        if (lab) {
+          if (!cur || cur[lab.key]) { push(); cur = { header }; header = ''; }
+          if (lab.value && !/^n[aã]o informad[oa]$/i.test(lab.value) && !/^-+$/.test(lab.value)) cur[lab.key] = lab.value;
+          continue;
+        }
+        // Linha sem rótulo: é o nome de uma pessoa só se a próxima linha tiver rótulo.
+        let j = i + 1; while (j < lines.length && !lines[j]) j++;
+        if (j < lines.length && labelOf(lines[j])) { push(); header = line.replace(/^[\s\d.)\-•*#]+/, '').replace(/[*_]/g, '').trim().slice(0, 80); }
+      }
+      push();
+      return out.map((r) => {
+        const city = (r.city || '').replace(/\s+/g, ' ').trim();
+        const person = (r.person || r.header || '').trim();
+        let business = (r.business || '').trim();
+        if (business && city) {
+          const c = city.split(/\s*[-–/,]\s*/)[0];
+          if (c.length > 2) business = business.replace(new RegExp(`\\s*[-–|,·]?\\s*(em\\s+)?${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'i'), '').trim();
+        }
+        if (business && PV_GENERIC.test(business) && person) business = `${pvFirst(person)} · ${business}`;
+        if (!business && person) business = '';
+        const phone = pvPhone(r.whatsapp);
+        return {
+          person_name: person.slice(0, 80), business_name: business.slice(0, 80), whatsapp: phone, instagram: pvIg(r.instagram),
+          city: city.slice(0, 60), kind: pvKind(`${r.ramo || ''} ${business} ${r.header || ''}`), color: '', on: true,
+        };
+      }).filter((r) => r.person_name || r.business_name);
+    }
+
+    async function pvLoad() {
+      try {
+        pvState.data = await api('/api/me/prospect');
+        if (!pvState.data.settings.instagram) pvState.needIg = true;
+      } catch (err) { toast(err.message, true); }
+      if (state.view === 'prospect') render();
+    }
+
+    function pvMessages() {
+      const saved = (pvState.data && pvState.data.messages) || pvState.savedMsgs || {};
+      return PV_MSGS.map((m) => ({ ...m, text: saved[m.id] || m.text, edited: !!saved[m.id] }));
+    }
+    function pvFill(tpl, p) {
+      const s = (pvState.data && pvState.data.settings) || {};
+      return String(tpl)
+        .replaceAll('[nome]', pvFirst(p && p.person_name) || 'tudo bem')
+        .replaceAll('[nome do negócio]', (p && p.business_name) || 'sua loja')
+        .replaceAll('[link da prévia]', (p && p.url) || '')
+        .replaceAll('[meu instagram]', s.instagram ? `instagram.com/${s.instagram}` : '')
+        .replaceAll('[meu nome]', s.name || 'Erick')
+        .replaceAll('[preço essencial]', priceOf('basic'))
+        .replaceAll('[preço completo]', priceOf('complete'));
+    }
+
+    const PV_MSGS = [
+      { id: 'first', title: '1º contato com prévia', limit: 550, text: 'Oi, [nome]! Tudo bem? 😊\n\nMe chamo *[meu nome]* e monto vitrines de produtos para quem vende pelo WhatsApp e pelo Instagram.\n\nVi seu perfil e preparei uma *prévia* da *[nome do negócio]* 👇\n[link da prévia]\n\n🎨 É só uma amostra: a sua fica *do seu jeito*, com seus produtos, fotos e cores. A cliente escolhe e o pedido chega pronto no seu WhatsApp ✨\n\nMe conta o que achou? 😉' },
+      { id: 'first_noprev', title: '1º contato sem prévia', limit: 550, text: 'Oi, [nome]! Tudo bem? 😊\n\nMe chamo *[meu nome]* e monto vitrines de produtos para quem vende pelo WhatsApp e pelo Instagram.\n\nA cliente vê tudo organizado, escolhe e o *pedido chega pronto* no seu WhatsApp, sem ficar mandando foto por foto 🛍️\n\nPosso montar uma *prévia grátis* da *[nome do negócio]* pra você ver como fica?' },
+      { id: 'opened', title: '2ª mensagem (abriu a prévia)', text: 'Oi, [nome]! Vi que você deu uma olhadinha na prévia da *[nome do negócio]* 👀\n\nO que achou? Se quiser, eu já deixo ela com a sua cor, sua foto e seus produtos de verdade. Leva poucos minutos ✨' },
+      { id: 'notopened', title: 'Lembrete (não abriu)', text: 'Oi, [nome]! Passando pra lembrar da prévia que montei pra *[nome do negócio]* 😊\n👉 [link da prévia]\n\nDá uma olhada quando puder, leva 1 minutinho!' },
+      { id: 'price', title: 'Preço', text: 'Sobre o valor, [nome] 👇\n\n• *Essencial*: R$ [preço essencial]/mês — 1 vitrine completa\n• *Completo*: R$ [preço completo]/mês — até 3 vitrines, estilo Landing e cadastro rápido de vários produtos\n\nE você *testa grátis* antes de pagar qualquer coisa 😉' },
+      { id: 'obj_time', title: 'Objeção: sem tempo', text: 'Entendo total, [nome]! Por isso eu te ajudo no começo 🙌\n\nVocê me manda as fotos e os preços, e eu deixo a vitrine pronta. Depois é só mandar o link pras clientes.' },
+      { id: 'obj_money', title: 'Objeção: está caro', text: 'Faz sentido pensar no valor, [nome]! 😊\n\nMas pensa assim: com *uma venda a mais* no mês a vitrine já se paga, e você ainda ganha tempo, porque a cliente já chega com o pedido pronto.\n\nE dá pra testar grátis antes 😉' },
+      { id: 'obj_think', title: 'Objeção: vou pensar', text: 'Claro, [nome], fica à vontade! 😊\n\nSó pra você não perder: o teste é *grátis* e sem cartão. Se quiser, eu já crio a sua e você decide depois de ver funcionando.' },
+      { id: 'close', title: 'Fechamento', text: 'Perfeito, [nome]! 🎉\n\nVou criar a vitrine da *[nome do negócio]* agora. Me manda:\n1️⃣ Sua logo ou foto\n2️⃣ Fotos e preços de alguns produtos\n3️⃣ A cor que você mais gosta\n\nE eu te devolvo o link pronto 🚀' },
+      { id: 'after', title: 'Pós-venda', text: 'Oi, [nome]! Tudo certo com a vitrine da *[nome do negócio]*? 😊\n\nQualquer dúvida pra cadastrar produto ou mudar alguma coisa, é só me chamar. E se puder, me manda um print de algum pedido que chegou por ela, eu adoro ver! 🙌' },
+    ];
+
+    function pvStatsFor(list) {
+      return {
+        created: list.length,
+        opened: list.filter((p) => p.views > 0).length,
+        hot: list.filter((p) => p.want_clicks > 0 || p.ig_clicks > 0).length,
+        conv: list.filter((p) => p.converted_tenant_id).length,
+      };
+    }
+
+    function pvNumbersHtml() {
+      const all = pvState.data.previews;
+      const cut = pvState.days ? Date.now() - pvState.days * 86400000 : 0;
+      const list = all.filter((p) => Date.parse(p.created_at) >= cut);
+      const st = pvStatsFor(list);
+      const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+      const days = pvState.days || 30;
+      const bars = [];
+      for (let i = Math.min(days, 30) - 1; i >= 0; i--) {
+        const d = new Date(Date.now() - i * 86400000 - 3 * 3600000).toISOString().slice(0, 10);
+        bars.push({ d, n: all.filter((p) => String(p.created_at).slice(0, 10) === d).length });
+      }
+      const max = Math.max(1, ...bars.map((b) => b.n));
+      const live = (pvState.data.events || []).filter((e) => e.kind.startsWith('live:') && (!cut || Date.parse(e.day) >= cut)).reduce((a, e) => a + e.n, 0);
+      return `<div class="card px-card"><div class="px-head"><h2>📊 Seus números</h2>
+        <div class="px-seg">${[[7, '7 dias'], [30, '30 dias'], [0, 'Tudo']].map(([v, l]) => `<button type="button" data-pv="days" data-v="${v}" class="${pvState.days === v ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+        <div class="px-tiles">
+          <div><b>${st.created}</b><span>prévias criadas</span></div>
+          <div><b>${st.opened}</b><span>abertas</span></div>
+          <div><b>${st.hot}</b><span>🔥 interessadas</span></div>
+          <div><b>${st.conv}</b><span>contas criadas</span></div>
+        </div>
+        <div class="px-funnel">
+          ${[['Criadas', st.created, 100], ['Abriram', st.opened, pct(st.opened, st.created)], ['Interessadas', st.hot, pct(st.hot, st.created)], ['Viraram conta', st.conv, pct(st.conv, st.created)]]
+            .map(([l, n, p]) => `<div class="fr"><span>${l}</span><i><em style="width:${Math.max(p, n ? 4 : 0)}%"></em></i><b>${n} · ${p}%</b></div>`).join('')}
+        </div>
+        <p class="px-mini">Prévias por dia${pvState.days ? '' : ' (últimos 30 dias)'}${live ? ` · ${live} prévias geradas na página de vendas` : ''}</p>
+        <div class="px-bars">${bars.map((b) => `<i title="${b.d}: ${b.n}" style="height:${Math.round((b.n / max) * 100)}%"></i>`).join('')}</div>
+      </div>`;
+    }
+
+    function pvFormHtml() {
+      const k = pvState.data.kinds;
+      const tplOk = (pvState.data.templates || []).length;
+      return `<div class="card px-card"><h2>✨ Nova prévia</h2>
+        ${tplOk ? '' : '<p class="px-warn">Nenhuma vitrine-modelo encontrada. Fale com o suporte técnico.</p>'}
+        <div class="px-grid">
+          <label class="field"><span>Nome do negócio</span><input class="input" id="pvBiz" maxlength="80" placeholder="Ex.: Doces da Ana"></label>
+          <label class="field"><span>Nome da pessoa</span><input class="input" id="pvPerson" maxlength="80" placeholder="Ex.: Ana Souza"></label>
+          <label class="field"><span>WhatsApp</span><input class="input" id="pvWa" inputmode="tel" placeholder="(67) 99999-9999" data-pv-phone></label>
+          <label class="field"><span>Instagram</span><input class="input" id="pvIg" placeholder="@perfil" autocapitalize="off"></label>
+          <label class="field"><span>Cidade (opcional)</span><input class="input" id="pvCity" maxlength="60" placeholder="Campo Grande - MS"></label>
+          <label class="field"><span>Modelo</span><select class="input" id="pvKind">${Object.entries(k).map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></label>
+        </div>
+        <div class="px-colors" id="pvColor">${['', ...PV_PALETTE].map((c) => `<button type="button" data-pv="color" data-v="${c}" class="${c === '' ? 'on auto' : ''}" style="${c ? `background:${c}` : ''}" aria-label="${c || 'Cor do modelo'}">${c ? '' : 'auto'}</button>`).join('')}</div>
+        <button type="button" class="btn btn-primary btn-block" data-pv="create">Gerar prévia</button>
+        <details class="px-paste" ${pvState.parsed ? 'open' : ''}><summary>📋 COLAR DADOS (uma pessoa ou uma lista)</summary>
+          <textarea class="input" id="pvPaste" rows="6" placeholder="Cole aqui o texto do Instagram: Negócio, Nome, WhatsApp, Instagram, Cidade..."></textarea>
+          <button type="button" class="btn btn-soft btn-block" data-pv="parse">Ler dados</button>
+          <div id="pvParsed">${pvParsedHtml()}</div>
+        </details>
+      </div>`;
+    }
+
+    function pvParsedHtml() {
+      const list = pvState.parsed;
+      if (!list) return '';
+      if (!list.length) return '<p class="px-warn">Não achei nenhuma pessoa nesse texto. Confira se tem linhas como "Nome:" e "WhatsApp:".</p>';
+      const k = pvState.data.kinds;
+      const n = list.filter((x) => x.on).length;
+      return `<p class="px-found">Achei <b>${list.length}</b> ${list.length === 1 ? 'pessoa' : 'pessoas'}</p>
+        ${list.map((x, i) => `<div class="px-person ${x.on ? '' : 'off'}">
+          <label class="ck"><input type="checkbox" data-pv="pick" data-i="${i}" ${x.on ? 'checked' : ''}></label>
+          <div class="pi"><b>${esc(x.business_name || `${pvFirst(x.person_name)} · ${k[x.kind]}`)}</b>
+            <small>${esc(x.person_name || '—')}${x.city ? ` · ${esc(x.city)}` : ''}</small>
+            <small>${x.whatsapp ? esc(pvPhoneFmt(x.whatsapp)) : '<span class="px-nowa">sem WhatsApp</span>'}${x.instagram ? ` · @${esc(x.instagram)}` : ''}${x.dup ? ' · <span class="px-nowa">já tem prévia</span>' : ''}</small>
+            <select class="input px-kind" data-pv="kind" data-i="${i}">${Object.entries(k).map(([v, l]) => `<option value="${v}" ${v === x.kind ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+        </div>`).join('')}
+        <button type="button" class="btn btn-primary btn-block" data-pv="bulk" ${n ? '' : 'disabled'}>Gerar ${n} ${n === 1 ? 'prévia' : 'prévias'}</button>`;
+    }
+
+    function pvFiltered() {
+      const all = pvState.data.previews;
+      const q = pvNorm(pvState.q).replace(/^@/, '');
+      const qd = pvState.q.replace(/\D/g, '');
+      const match = (p) => !q || [p.person_name, p.business_name, p.city, p.instagram].some((v) => pvNorm(v).includes(q)) || (qd.length >= 4 && String(p.whatsapp).includes(qd));
+      const F = {
+        all: () => true,
+        opened: (p) => p.views > 0,
+        closed: (p) => !p.views,
+        hot: (p) => p.want_clicks > 0 || p.ig_clicks > 0,
+        unsent: (p) => !p.msg_count,
+      };
+      const counts = Object.fromEntries(Object.keys(F).map((k) => [k, all.filter((p) => match(p) && F[k](p)).length]));
+      return { list: all.filter((p) => match(p) && F[pvState.filter](p)), counts };
+    }
+
+    function pvAgo(iso) {
+      if (!iso) return '';
+      const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+      if (m < 60) return `há ${Math.max(1, m)} min`;
+      if (m < 1440) return `há ${Math.round(m / 60)} h`;
+      const d = Math.round(m / 1440);
+      return d === 1 ? 'ontem' : `há ${d} dias`;
+    }
+
+    function pvListInner() {
+      const { list, counts } = pvFiltered();
+      const chips = [['all', 'Todas'], ['opened', 'Abriram'], ['closed', 'Não abriram'], ['hot', '🔥 Interessadas'], ['unsent', 'Ainda não mandei']];
+      return `<div class="px-chips">${chips.map(([k, l]) => `<button type="button" data-pv="filter" data-v="${k}" class="${pvState.filter === k ? 'on' : ''}">${l} <b>${counts[k]}</b></button>`).join('')}</div>
+        ${list.length ? list.slice(0, 300).map(pvItemHtml).join('') : '<p class="px-empty">Nenhuma prévia aqui ainda.</p>'}`;
+    }
+
+    function pvItemHtml(p) {
+      const hot = p.want_clicks > 0 || p.ig_clicks > 0;
+      const sent = p.msg_count > 0;
+      return `<div class="px-item ${hot ? 'hot' : ''}" data-id="${p.id}">
+        <div class="px-top"><span class="px-dot" style="background:${esc(p.color || '#cbd5e1')}"></span>
+          <div class="px-name"><b>${esc(p.business_name)}</b><small>${esc(p.person_name || '—')}${p.city ? ` · ${esc(p.city)}` : ''} · ${esc(p.kind_label)}</small>
+          <small>${p.whatsapp ? esc(pvPhoneFmt(p.whatsapp)) : 'sem WhatsApp'}${p.instagram ? ` · @${esc(p.instagram)}` : ''}</small></div>
+          ${p.converted_tenant_id ? '<span class="px-badge ok">✅ Virou conta</span>' : hot ? '<span class="px-badge">🔥 Interessada</span>' : ''}</div>
+        <div class="px-stats"><span>👀 ${p.views} ${p.views === 1 ? 'aparelho' : 'aparelhos'}</span><span>🙋 ${p.want_clicks} quero</span><span>📸 ${p.ig_clicks} Instagram</span>${p.color_changes ? `<span>🎨 ${p.color_changes}</span>` : ''}</div>
+        <div class="px-last">${sent ? `Última: ${esc(p.last_msg)} · ${pvAgo(p.last_msg_at)}` : 'Nenhuma mensagem enviada'}${p.last_view_at ? ` · abriu ${pvAgo(p.last_view_at)}` : ''}</div>
+        <div class="px-acts">
+          <button type="button" class="btn btn-sm ${sent ? 'px-sent' : 'btn-wa'}" data-pv="first">${sent ? '✓ 1ª mensagem' : '1ª MENSAGEM'}</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-pv="copy">🔗 Copiar link</button>
+          <a class="btn btn-sm btn-ghost" href="${esc(p.store_url || p.url)}" target="_blank" rel="noopener">↗ Abrir</a>
+          <button type="button" class="btn btn-sm btn-ghost" data-pv="ig">＋ Instagram dela</button>
+          ${p.converted_tenant_id ? '' : '<button type="button" class="btn btn-sm btn-soft" data-pv="convert">✨ Criar conta</button>'}
+          <button type="button" class="btn btn-sm btn-ghost px-del" data-pv="del" aria-label="Apagar">🗑️</button>
+        </div></div>`;
+    }
+
+    function pvSettingsHtml() {
+      const s = pvState.data.settings;
+      return `<details class="card px-card px-set" ${s.instagram ? '' : 'open'}><summary>⚙️ Seus dados nas prévias</summary>
+        <p class="sub">Aparecem nos botões "Conheça o ${esc(s.name)}" e "Quero a minha".</p>
+        <div class="px-grid">
+          <label class="field"><span>Seu nome</span><input class="input" id="pvsName" value="${esc(s.name)}" maxlength="40"></label>
+          <label class="field"><span>Seu Instagram</span><input class="input" id="pvsIg" value="${s.instagram ? '@' + esc(s.instagram) : ''}" placeholder="@seuperfil" autocapitalize="off"></label>
+          <label class="field"><span>Seu WhatsApp (recebe o "Quero a minha")</span><input class="input" id="pvsWa" value="${esc(pvPhoneFmt(s.whatsapp))}" data-pv-phone inputmode="tel"></label>
+        </div>
+        <button type="button" class="btn btn-soft btn-block" data-pv="save-set">Salvar</button></details>`;
+    }
+
+    function pvMsgsHtml() {
+      const people = pvState.data.previews.slice(0, 200);
+      const sel = people.find((p) => String(p.id) === String(pvState.person)) || null;
+      const msgs = pvMessages();
+      return `<div class="card px-card"><h2>💬 Mensagens prontas</h2>
+        <p class="sub">Escolha a pessoa e a mensagem já sai com o nome dela, o negócio e o link da prévia.</p>
+        <label class="field"><span>Para quem?</span><select class="input" id="pvTo" data-pv="to"><option value="">— Escolha uma pessoa (${people.length}) —</option>
+          ${people.map((p) => `<option value="${p.id}" ${sel && sel.id === p.id ? 'selected' : ''}>${esc(p.business_name)} · ${esc(pvFirst(p.person_name))}${p.views ? ' · 👀' : ''}${p.want_clicks ? ' · 🔥' : ''}${p.msg_count ? ` · ✓ ${esc(p.last_msg)}` : ''}</option>`).join('')}</select></label>
+        ${sel ? `<p class="px-mini">${sel.whatsapp ? esc(pvPhoneFmt(sel.whatsapp)) : 'sem WhatsApp (vai pelo direct)'} · ${sel.views ? `abriu a prévia (${sel.views})` : 'ainda não abriu'}${sel.msg_count ? ` · última: ${esc(sel.last_msg)} ${pvAgo(sel.last_msg_at)}` : ''}</p>` : ''}
+      </div>
+      ${msgs.map((m) => {
+        const t = pvFill(m.text, sel);
+        const over = m.limit && t.length > m.limit;
+        return `<div class="card px-card px-msg" data-mid="${m.id}"><div class="px-head"><h2>${esc(m.title)}</h2><span class="px-count ${over ? 'over' : ''}">${t.length}${m.limit ? `/${m.limit}` : ''}</span></div>
+          <div class="px-text" id="pvt-${m.id}">${esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/\n/g, '<br>')}</div>
+          <textarea class="input px-edit" id="pve-${m.id}" rows="8" hidden>${esc(m.text)}</textarea>
+          <div class="px-acts">
+            <button type="button" class="btn btn-sm btn-ghost" data-pv="m-copy">📋 Copiar</button>
+            <button type="button" class="btn btn-sm btn-wa" data-pv="m-send">Enviar no WhatsApp</button>
+            <button type="button" class="btn btn-sm btn-ghost" data-pv="m-edit">✏️ Editar</button>
+            ${m.edited ? '<button type="button" class="btn btn-sm btn-ghost" data-pv="m-reset">↺ Original</button>' : ''}
+          </div></div>`;
+      }).join('')}
+      <p class="px-mini" style="text-align:center">Lacunas: [nome] · [nome do negócio] · [link da prévia] · [meu instagram] · [meu nome]</p>`;
+    }
+
+    function renderProspect() {
+      if (!pvState.data) { pvLoad(); return '<div class="card" style="text-align:center;padding:40px">Carregando…</div>'; }
+      const tabs = `<div class="px-tabs"><button type="button" data-pv="tab" data-v="previas" class="${pvState.tab === 'previas' ? 'on' : ''}">🎯 Prévias</button><button type="button" data-pv="tab" data-v="msgs" class="${pvState.tab === 'msgs' ? 'on' : ''}">💬 Mensagens</button></div>`;
+      const head = `<div class="top"><button type="button" class="icon-btn" data-act="stores" aria-label="Voltar">${I.back}</button><h1>Prospecção</h1></div>`;
+      if (pvState.tab === 'msgs') return head + tabs + pvMsgsHtml();
+      return `${head}${tabs}${pvNumbersHtml()}${pvFormHtml()}
+        <div class="card px-card"><h2>📁 Suas prévias</h2>
+          <label class="search px-search">${I.search || '🔎'}<input id="pvSearch" type="search" placeholder="Buscar nome, negócio, cidade, @ ou WhatsApp" value="${esc(pvState.q)}" autocomplete="off"></label>
+          <div id="pvList">${pvListInner()}</div></div>
+        ${pvSettingsHtml()}`;
+    }
+
+    function pvRefreshList() { const el = $('#pvList'); if (el) el.innerHTML = pvListInner(); }
+    function pvRefreshNumbers() { if (state.view === 'prospect' && pvState.tab === 'previas') { const y = window.scrollY; const keepQ = pvState.q; render(); pvState.q = keepQ; window.scrollTo(0, y); } }
+    function pvFind(el) { const card = el.closest('[data-id]'); return card && pvState.data.previews.find((p) => p.id === Number(card.dataset.id)); }
+    function pvUpdate(p) { const i = pvState.data.previews.findIndex((x) => x.id === p.id); if (i >= 0) pvState.data.previews[i] = p; }
+
+    async function pvMarkSent(p, label) {
+      try { const r = await api(`/api/me/prospect/previews/${p.id}`, { method: 'PATCH', body: { sent: label } }); pvUpdate(r.preview); } catch { /* segue */ }
+    }
+
+    async function pvSend(p, text, label) {
+      if (p && p.whatsapp) {
+        window.open(waLink(p.whatsapp, text), '_blank', 'noopener');
+      } else {
+        try { await navigator.clipboard.writeText(text); } catch { /* ok */ }
+        if (p && p.instagram) { toast('Mensagem copiada! Cole no direct 📋'); window.open(`https://ig.me/m/${encodeURIComponent(p.instagram)}`, '_blank', 'noopener'); }
+        else toast(p ? 'Mensagem copiada. Esta pessoa não tem WhatsApp nem Instagram.' : 'Mensagem copiada!');
+      }
+      if (p) await pvMarkSent(p, label);
+    }
+
+    async function pvCreate(items, btn) {
+      setBusy(btn, true, 'Gerando...');
+      try {
+        const r = await api('/api/me/prospect/previews', { method: 'POST', body: { items } });
+        pvState.data.previews = [...r.created, ...pvState.data.previews];
+        toast(`${r.created.length} ${r.created.length === 1 ? 'prévia criada' : 'prévias criadas'} ✓${r.errors.length ? ` · ${r.errors.length} com erro` : ''}`, !!r.errors.length && !r.created.length);
+        return r;
+      } catch (err) { toast(err.message, true); return null; }
+      finally { setBusy(btn, false); }
+    }
+
+    function pvConvertDialog(p) {
+      const ov = $('#dialogOverlay');
+      const dlg = $('#dialog');
+      dlg.innerHTML = `<h3 id="dlgTitle">✨ Criar conta de verdade</h3>
+        <p>A prévia vira a vitrine da <b>${esc(p.business_name)}</b>, com teste grátis. Os produtos do modelo entram sem foto, para ela trocar pelos dela.</p>
+        <label class="field"><span>WhatsApp dela (vira o login)</span><input class="input" id="cvWa" value="${esc(pvPhoneFmt(p.whatsapp))}" inputmode="tel" data-pv-phone></label>
+        <label class="field"><span>Endereço da vitrine <small>/s/...</small></span><input class="input" id="cvSlug" value="${esc(p.slug)}" spellcheck="false" autocapitalize="off"></label>
+        <div class="grid-2"><button type="button" class="btn btn-ghost" data-cv="0">Cancelar</button><button type="button" class="btn btn-primary" data-cv="1">Criar conta</button></div>`;
+      ov.classList.add('open');
+      const close = () => { ov.classList.remove('open'); ov.onclick = null; };
+      ov.onclick = async (e) => {
+        if (e.target === ov) return close();
+        const b = e.target.closest('[data-cv]');
+        if (!b) return;
+        if (b.dataset.cv === '0') return close();
+        setBusy(b, true, 'Criando...');
+        try {
+          const r = await api(`/api/me/prospect/previews/${p.id}/convert`, { method: 'POST', body: { whatsapp: $('#cvWa').value, store_id: $('#cvSlug').value } });
+          await pvLoad();
+          const msg = `Oi, ${pvFirst(p.person_name) || 'tudo bem'}! 🎉 Sua vitrine *${p.business_name}* está criada:\n${r.store_url}\n\nPara entrar no painel e colocar seus produtos:\n🔐 ${r.panel_url}\nLogin: seu WhatsApp (${pvPhoneFmt(r.login)})\nSenha provisória: *${r.password}*\n\nNo primeiro acesso, troque a senha 😉`;
+          dlg.innerHTML = `<h3 id="dlgTitle">✅ Conta criada!</h3>
+            <p>Vitrine: <a href="${esc(r.store_url)}" target="_blank" rel="noopener">${esc(r.store_url)}</a><br>Login: ${esc(pvPhoneFmt(r.login))}<br>Senha provisória: <b>${esc(r.password)}</b></p>
+            <div class="grid-2"><button type="button" class="btn btn-ghost" data-cv2="0">Fechar</button><button type="button" class="btn btn-wa" data-cv2="1">Enviar acesso no WhatsApp</button></div>`;
+          ov.onclick = (ev) => {
+            const b2 = ev.target.closest('[data-cv2]');
+            if (ev.target === ov || (b2 && b2.dataset.cv2 === '0')) return close();
+            if (b2) { window.open(waLink(r.login, msg), '_blank', 'noopener'); close(); }
+          };
+        } catch (err) { toast(err.message, true); setBusy(b, false); }
+      };
+    }
+
+    async function pvAction(el) {
+      const a = el.dataset.pv;
+      if (a === 'tab') { pvState.tab = el.dataset.v; render(); return window.scrollTo({ top: 0 }); }
+      if (a === 'days') { pvState.days = Number(el.dataset.v); return pvRefreshNumbers(); }
+      if (a === 'filter') { pvState.filter = el.dataset.v; return pvRefreshList(); }
+      if (a === 'color') {
+        el.parentElement.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === el));
+        pvState.color = el.dataset.v; return;
+      }
+      if (a === 'create') {
+        const item = { business_name: $('#pvBiz').value.trim(), person_name: $('#pvPerson').value.trim(), whatsapp: pvPhone($('#pvWa').value), instagram: pvIg($('#pvIg').value), city: $('#pvCity').value.trim(), kind: $('#pvKind').value, color: pvState.color || '' };
+        if (!item.business_name && !item.person_name) return toast('Preencha o nome do negócio ou da pessoa.', true);
+        if (item.business_name && PV_GENERIC.test(item.business_name) && item.person_name) item.business_name = `${pvFirst(item.person_name)} · ${item.business_name}`;
+        const r = await pvCreate([item], el);
+        if (r && r.created[0]) { copy(r.created[0].url, 'Prévia criada! Link copiado 🔗'); pvRefreshNumbers(); }
+        return;
+      }
+      if (a === 'parse') {
+        const known = new Set(pvState.data.previews.map((p) => pvNorm(p.person_name || p.business_name)));
+        const seen = new Set();
+        pvState.parsed = pvParse($('#pvPaste').value).map((x) => {
+          const key = pvNorm(x.person_name || x.business_name);
+          const dup = known.has(key) || seen.has(key);
+          seen.add(key);
+          return { ...x, on: !dup, dup };
+        });
+        $('#pvParsed').innerHTML = pvParsedHtml();
+        return;
+      }
+      if (a === 'pick') { pvState.parsed[Number(el.dataset.i)].on = el.checked; $('#pvParsed').innerHTML = pvParsedHtml(); return; }
+      if (a === 'bulk') {
+        const items = pvState.parsed.filter((x) => x.on).map(({ on, dup, ...x }) => x);
+        const r = await pvCreate(items, el);
+        if (r) { pvState.parsed = null; pvRefreshNumbers(); }
+        return;
+      }
+      if (a === 'save-set') {
+        setBusy(el, true, 'Salvando...');
+        try {
+          const r = await api('/api/me/prospect/settings', { method: 'PUT', body: { name: $('#pvsName').value, instagram: $('#pvsIg').value, whatsapp: $('#pvsWa').value } });
+          pvState.data.settings = r.settings; toast('Salvo ✓');
+        } catch (err) { toast(err.message, true); }
+        return setBusy(el, false);
+      }
+      const p = pvFind(el);
+      if (a === 'first' && p) {
+        const m = pvMessages().find((x) => x.id === 'first');
+        await pvSend(p, pvFill(m.text, p), '1ª mensagem');
+        return pvRefreshList();
+      }
+      if (a === 'copy' && p) return copy(p.store_url || p.url);
+      if (a === 'ig' && p) {
+        const v = prompt('Instagram dela (@perfil ou link):', p.instagram ? '@' + p.instagram : '');
+        if (v === null) return;
+        try { const r = await api(`/api/me/prospect/previews/${p.id}`, { method: 'PATCH', body: { instagram: pvIg(v) || '' } }); pvUpdate(r.preview); pvRefreshList(); toast('Instagram salvo ✓'); }
+        catch (err) { toast(err.message, true); }
+        return;
+      }
+      if (a === 'convert' && p) return pvConvertDialog(p);
+      if (a === 'del' && p) {
+        const ok = await confirmDialog({ title: 'Apagar prévia?', text: `A prévia da "${p.business_name}" deixa de abrir.`, ok: 'Apagar', danger: true });
+        if (!ok) return;
+        try { await api(`/api/me/prospect/previews/${p.id}`, { method: 'DELETE' }); pvState.data.previews = pvState.data.previews.filter((x) => x.id !== p.id); pvRefreshNumbers(); }
+        catch (err) { toast(err.message, true); }
+        return;
+      }
+      // Mensagens
+      const card = el.closest('[data-mid]');
+      if (!card) return;
+      const mid = card.dataset.mid;
+      const sel = pvState.data.previews.find((x) => String(x.id) === String(pvState.person)) || null;
+      const m = pvMessages().find((x) => x.id === mid);
+      const editing = !$(`#pve-${mid}`).hidden;
+      const current = editing ? $(`#pve-${mid}`).value : m.text;
+      if (a === 'm-copy') return copy(pvFill(current, sel), 'Mensagem copiada!');
+      if (a === 'm-send') { await pvSend(sel, pvFill(current, sel), m.title); if (sel) render(); return; }
+      if (a === 'm-edit') {
+        const ta = $(`#pve-${mid}`);
+        if (ta.hidden) { ta.hidden = false; $(`#pvt-${mid}`).hidden = true; el.textContent = '💾 Salvar'; ta.focus(); return; }
+        const saved = { ...((pvState.data && pvState.data.messages) || {}) };
+        saved[mid] = ta.value;
+        try { const r = await api('/api/me/prospect/settings', { method: 'PUT', body: { messages: saved } }); pvState.data.messages = r.messages; toast('Sua versão foi salva ✓'); render(); }
+        catch (err) { toast(err.message, true); }
+        return;
+      }
+      if (a === 'm-reset') {
+        const saved = { ...((pvState.data && pvState.data.messages) || {}) };
+        delete saved[mid];
+        try { const r = await api('/api/me/prospect/settings', { method: 'PUT', body: { messages: saved } }); pvState.data.messages = r.messages; render(); }
+        catch (err) { toast(err.message, true); }
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-pv]');
+      if (!el || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && el.type !== 'checkbox')) return;
+      if (el.type === 'checkbox') return; // tratado no change
+      e.preventDefault();
+      pvAction(el);
+    });
+    document.addEventListener('change', (e) => {
+      const el = e.target;
+      if (el.matches && el.matches('[data-pv="pick"]')) return pvAction(el);
+      if (el.matches && el.matches('[data-pv="kind"]')) { pvState.parsed[Number(el.dataset.i)].kind = el.value; return; }
+      if (el.id === 'pvTo') { pvState.person = el.value; render(); }
+    });
+    document.addEventListener('input', (e) => {
+      if (e.target.id === 'pvSearch') { pvState.q = e.target.value; pvRefreshList(); }
+    });
+    document.addEventListener('focusout', (e) => {
+      if (e.target.matches && e.target.matches('[data-pv-phone]')) { const f = pvPhoneFmt(pvPhone(e.target.value)); if (e.target.value.trim()) e.target.value = f || ''; if (e.target.value === '' && e.target.dataset.warned !== '1') { /* vazio = sem WhatsApp */ } }
+      if (e.target.id === 'pvIg' || e.target.id === 'pvsIg') { const h = pvIg(e.target.value); e.target.value = h ? '@' + h : ''; }
+    });
 
     /* ---------------- Ações ---------------- */
     async function deleteProduct(id) {
@@ -3369,6 +3934,7 @@
       if (act === 'clear-avatar') return setAvatar('');
       if (act === 'clear-cover') { setCover(''); return toast('Capa removida. Toque em "Salvar perfil".'); }
       if (act === 'stores') return showStores();
+      if (act === 'prospect') { pvState.tab = t.dataset.v || 'previas'; state.view = 'prospect'; applyTheme('#16a6e0'); render(); window.scrollTo({ top: 0 }); return; }
       if (act === 'open-store') return openStore(t.dataset.id);
       if (act === 'new-store') return openNewStore();
       if (act === 'upgrade') return openPay('complete');

@@ -485,6 +485,9 @@ async function runMigrations(env) {
       if (!sc.has('group_url')) alters.push("ALTER TABLE tenant_settings ADD COLUMN group_url TEXT NOT NULL DEFAULT ''");
       if (!sc.has('group_title')) alters.push("ALTER TABLE tenant_settings ADD COLUMN group_title TEXT NOT NULL DEFAULT ''");
       if (!sc.has('offer_templates')) alters.push("ALTER TABLE tenant_settings ADD COLUMN offer_templates TEXT NOT NULL DEFAULT ''");
+      // Vitrines-modelo da prospecção (contas master): não contam no limite e servem de base para as prévias.
+      if (!tc.has('is_template')) alters.push('ALTER TABLE tenants ADD COLUMN is_template INTEGER NOT NULL DEFAULT 0');
+      if (!tc.has('template_kind')) alters.push("ALTER TABLE tenants ADD COLUMN template_kind TEXT NOT NULL DEFAULT ''");
       for (const sql of alters) {
         try {
           await env.DB.prepare(sql).run();
@@ -531,6 +534,7 @@ async function runMigrations(env) {
       await addAcc('extra_stores', 'extra_stores INTEGER NOT NULL DEFAULT 0'); // lojas a mais liberadas só pelo Master
       await addAcc('terms_accepted_at', 'terms_accepted_at TEXT'); // quando aceitou os Termos e a Política de Privacidade
       await addAcc('terms_version', "terms_version TEXT NOT NULL DEFAULT ''"); // qual versão aceitou
+      await addAcc('is_master', 'is_master INTEGER NOT NULL DEFAULT 0'); // prospecção no painel (só liga direto no banco)
       await env.DB.prepare('CREATE UNIQUE INDEX IF NOT EXISTS idx_accounts_ref_code ON accounts (ref_code) WHERE ref_code IS NOT NULL').run();
       await env.DB.prepare(
         `CREATE TABLE IF NOT EXISTS site_daily (
@@ -588,6 +592,39 @@ async function runMigrations(env) {
           ),
         ]);
       }
+      // Prospecção: prévias de vitrine (cópia virtual de um modelo com o nome da pessoa, sem criar conta).
+      await env.DB.prepare(
+        `CREATE TABLE IF NOT EXISTS previews (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          code TEXT NOT NULL UNIQUE,
+          slug TEXT NOT NULL UNIQUE,
+          account_id INTEGER NOT NULL,
+          kind TEXT NOT NULL DEFAULT 'lojinha',
+          business_name TEXT NOT NULL DEFAULT '',
+          person_name TEXT NOT NULL DEFAULT '',
+          whatsapp TEXT NOT NULL DEFAULT '',
+          instagram TEXT NOT NULL DEFAULT '',
+          city TEXT NOT NULL DEFAULT '',
+          color TEXT NOT NULL DEFAULT '',
+          views INTEGER NOT NULL DEFAULT 0,
+          ig_clicks INTEGER NOT NULL DEFAULT 0,
+          want_clicks INTEGER NOT NULL DEFAULT 0,
+          color_changes INTEGER NOT NULL DEFAULT 0,
+          first_view_at TEXT,
+          last_view_at TEXT,
+          msg_count INTEGER NOT NULL DEFAULT 0,
+          last_msg TEXT NOT NULL DEFAULT '',
+          last_msg_at TEXT,
+          converted_tenant_id TEXT,
+          converted_at TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        )`,
+      ).run();
+      await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_previews_account ON previews (account_id, created_at)').run();
+      await env.DB.prepare(
+        'CREATE TABLE IF NOT EXISTS prospect_events (day TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, kind))',
+      ).run();
       await env.DB.prepare(
         `CREATE TABLE IF NOT EXISTS error_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, method TEXT, path TEXT,
            message TEXT, stack TEXT)`,
@@ -1712,6 +1749,7 @@ function accountPrivate(env, a) {
     extra_stores: extraStores(a),
     terms_ok: a.terms_version === TERMS_VERSION,
     terms_version: TERMS_VERSION,
+    is_master: Number(a.is_master) === 1,
     owner_name: a.owner_name,
     whatsapp: a.whatsapp,
     plan: PLANS[a.plan] ? a.plan : 'basic',
@@ -1765,9 +1803,12 @@ function mergeStore(t, a) {
 // Lojas além do limite do plano (ex.: criou 3 no teste e assinou o Essencial) ficam pausadas, sem apagar nada.
 async function storeOverLimit(env, account, storeId) {
   const max = storeLimit(account);
-  const { results } = await env.DB.prepare('SELECT id FROM tenants WHERE account_id = ? ORDER BY created_at ASC, id ASC LIMIT ?')
+  const { results } = await env.DB.prepare('SELECT id FROM tenants WHERE account_id = ? AND is_template = 0 ORDER BY created_at ASC, id ASC LIMIT ?')
     .bind(account.id, max).all();
-  return !(results || []).some((r) => r.id === storeId);
+  if ((results || []).some((r) => r.id === storeId)) return false;
+  // Vitrine-modelo (prospecção) nunca fica pausada.
+  const tpl = await env.DB.prepare('SELECT is_template FROM tenants WHERE id = ?').bind(storeId).first('is_template');
+  return Number(tpl) !== 1;
 }
 
 async function requireStore(request, env, account) {
@@ -1788,7 +1829,7 @@ async function requireStore(request, env, account) {
 
 async function loadAccountStores(env, accountId) {
   const { results } = await env.DB.prepare(
-    `SELECT t.id, t.store_name, t.avatar_url, t.theme_color, t.views, t.created_at,
+    `SELECT t.id, t.store_name, t.avatar_url, t.theme_color, t.views, t.created_at, t.is_template, t.template_kind,
             (SELECT COUNT(*) FROM products p WHERE p.tenant_id = t.id) AS product_count
        FROM tenants t WHERE t.account_id = ? ORDER BY t.created_at ASC, t.id ASC`,
   ).bind(accountId).all();
@@ -1799,10 +1840,13 @@ async function loadAccountStoresFor(env, account) {
   const max = storeLimit(account);
   const stores = await loadAccountStores(env, account.id);
   const { list, byStore } = await loadSeries(env, stores.map((r) => r.id), 7).catch(() => ({ list: lastDays(7), byStore: new Map() }));
-  return stores.map((r, i) => {
+  let real = 0;
+  return stores.map((r) => {
     const week = seriesFor(list, byStore.get(r.id));
+    const isTpl = Number(r.is_template) === 1;
+    const paused = !isTpl && real++ >= max;
     return {
-      ...r, views: Number(r.views || 0), product_count: Number(r.product_count || 0), paused: i >= max,
+      ...r, is_template: isTpl, views: Number(r.views || 0), product_count: Number(r.product_count || 0), paused,
       week, week_views: sumOf(week, 'views'), week_clicks: sumOf(week, 'clicks'), week_orders: sumOf(week, 'orders'),
     };
   });
@@ -2378,7 +2422,7 @@ async function handleStores(request, env, account) {
 async function handleCreateStore(request, env, account) {
   assertCanEdit(account);
   const max = storeLimit(account);
-  const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM tenants WHERE account_id = ?').bind(account.id).first('n');
+  const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM tenants WHERE account_id = ? AND is_template = 0').bind(account.id).first('n');
   if (Number(count) >= max) {
     throw new HttpError(403, extraStores(account) ? `Sua conta permite até ${max} lojas.` : max === 1
       ? 'Seu plano Essencial permite 1 loja. Mude para o plano Completo para ter até 3 lojas.'
@@ -3657,6 +3701,357 @@ async function handleMpWebhook(request, env) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Prospecção: vitrines-modelo e prévias (só contas master)            */
+/* ------------------------------------------------------------------ */
+
+const PREVIEW_KINDS = {
+  achadinhos: 'Achadinhos',
+  lojinha: 'Lojinha local',
+  moda: 'Moda e Cosméticos',
+  doces: 'Doces e encomendas',
+};
+const PREVIEW_RESERVED = new Set([...RESERVED_SLUGS, 's', 'v', 'p', 'loja', 'termos', 'privacidade', 'cadastro', 'modelo',
+  'demo', 'preco', 'teste', 'vitrineapp', 'ajuda', 'previa', 'previas', 'erick', 'contato', 'planos', 'precos', 'sobre']);
+// Robôs de miniatura de link (WhatsApp, Instagram, Facebook...) e buscadores: não contam como visita.
+const BOT_UA = /bot|crawl|spider|slurp|facebookexternalhit|facebot|whatsapp|telegram|slack|discord|embedly|linkedin|twitter|skype|vkshare|pinterest|preview|headless|lighthouse|curl|wget|python|node-fetch|axios|okhttp/i;
+const PREVIEW_CODE_ALPHA = 'abcdefghjkmnpqrstuvwxyz23456789';
+
+function requireProspector(account) {
+  if (!account || Number(account.is_master) !== 1) throw new HttpError(403, 'Área exclusiva da conta master.');
+}
+
+// Telefone do Brasil: tira +55 e símbolos, põe DDD 67 se faltar, coloca o 9 do celular.
+// Menos de 8 dígitos = sem WhatsApp. Devolve só dígitos com 55 na frente (ou '').
+function phoneBR(v) {
+  let d = String(v || '').replace(/\D/g, '');
+  if (d.startsWith('55') && d.length >= 12) d = d.slice(2);
+  d = d.replace(/^0+/, '');
+  if (d.length < 8) return '';
+  if (d.length === 8 || d.length === 9) d = '67' + d;
+  if (d.length === 10 && /^[6-9]/.test(d.slice(2))) d = d.slice(0, 2) + '9' + d.slice(2);
+  if (d.length !== 10 && d.length !== 11) return '';
+  return '55' + d;
+}
+
+function previewCode() {
+  const bytes = crypto.getRandomValues(new Uint8Array(7));
+  return Array.from(bytes, (b) => PREVIEW_CODE_ALPHA[b % PREVIEW_CODE_ALPHA.length]).join('');
+}
+
+// Endereço pelo primeiro nome (ana), depois nome+sobrenome (ana-souza), depois com número.
+async function previewSlug(env, person, business) {
+  const words = slugify(person || business).split('-').filter((w) => w.length >= 2);
+  const bw = slugify(business).split('-').filter(Boolean);
+  const cands = [];
+  if (words[0]) cands.push(words[0]);
+  if (words.length > 1) cands.push(`${words[0]}-${words[words.length - 1]}`);
+  if (words.length > 2) cands.push(words.join('-'));
+  if (words[0] && bw[0] && bw[0] !== words[0]) cands.push(`${words[0]}-${bw[0]}`);
+  const base = cands[cands.length - 1] || 'previa';
+  for (let i = 2; i < 60; i++) cands.push(`${base}-${i}`);
+  for (const c0 of cands) {
+    const c = c0.slice(0, 40).replace(/-+$/, '');
+    if (!SLUG_RE.test(c) || PREVIEW_RESERVED.has(c)) continue;
+    const taken = await env.DB.prepare('SELECT 1 FROM previews WHERE slug = ? UNION SELECT 1 FROM tenants WHERE id = ?').bind(c, c).first();
+    if (!taken) return c;
+  }
+  return `previa-${previewCode()}`;
+}
+
+async function prospectSettings(env, account) {
+  const cfg = await getConfig(env);
+  return {
+    name: cfg.prospect_name || (String(account.owner_name || 'Erick').trim().split(/\s+/)[0]),
+    instagram: cfg.prospect_instagram || '',
+    whatsapp: cfg.prospect_whatsapp || account.whatsapp || '',
+  };
+}
+
+async function prospectEvent(env, kind) {
+  try {
+    await env.DB.prepare(
+      'INSERT INTO prospect_events (day, kind, n) VALUES (?, ?, 1) ON CONFLICT (day, kind) DO UPDATE SET n = n + 1',
+    ).bind(dayKey(), String(kind).slice(0, 40)).run();
+  } catch { /* contador não é crítico */ }
+}
+
+async function templateFor(env, kind) {
+  const k = PREVIEW_KINDS[kind] ? kind : 'lojinha';
+  return (await env.DB.prepare('SELECT * FROM tenants WHERE is_template = 1 AND template_kind = ? ORDER BY created_at LIMIT 1').bind(k).first())
+    || (await env.DB.prepare("SELECT * FROM tenants WHERE is_template = 1 ORDER BY (template_kind = 'lojinha') DESC, created_at LIMIT 1").first());
+}
+
+function firstName(v) { return String(v || '').trim().split(/\s+/)[0] || ''; }
+
+// Monta a vitrine da prévia: modelo + dados da pessoa (nome da loja, cidade, cor) + contato do master.
+async function previewPayload(request, env, prev, master) {
+  const tpl = await templateFor(env, prev.kind);
+  if (!tpl) throw new HttpError(404, 'Nenhuma vitrine-modelo configurada.');
+  const [settings, products] = await Promise.all([loadSettings(env, tpl.id), loadProducts(env, tpl.id, { onlyVisible: true })]);
+  const base = publicBase(request, env);
+  const tags = productTags(products, settings);
+  const list = products.map(({ clicks, ...p }) => ({ ...p, tag: tags.get(p.id) || null, image_url: photoLink(base, 'p', p.id, p.image_url, p.updated_at), demo: true }));
+  for (const k of ['share_message', 'offer_template', 'offer_templates', 'group_url', 'group_title']) delete settings[k];
+  Object.assign(settings, { show_group: 0, store_style: 'landing', theme_mode: 'light', landing_intro: 1, show_whatsapp: 1, show_banner: 1 });
+  const store = {
+    ...tenantPublic({ ...tpl, status: 'active', trial_ends_at: nowIso() }),
+    id: prev.slug,
+    store_name: prev.business_name || `Loja ${firstName(prev.person_name)}`.trim(),
+    owner_name: '',
+    whatsapp: master.whatsapp,
+    avatar_url: null,
+    cover_url: null,
+    bio: '',
+    instagram: '',
+    theme_color: prev.color || tpl.theme_color || '#16a6e0',
+    city: prev.city || '',
+    is_expired: false,
+  };
+  const who = firstName(prev.person_name);
+  return {
+    store,
+    settings,
+    products: list,
+    preview: {
+      code: prev.code || '',
+      slug: prev.slug || '',
+      live: !!prev.live,
+      kind: prev.kind,
+      person: who,
+      business: store.store_name,
+      city: prev.city || '',
+      color: store.theme_color,
+      master_name: master.name,
+      master_instagram: master.instagram,
+      master_whatsapp: master.whatsapp,
+      want_message: prev.live
+        ? `Oi, ${master.name}! Me chamo ${who || '...'}, vendo ${PREVIEW_KINDS[prev.kind] || 'produtos'} e vi a prévia da minha vitrine *${store.store_name}*. Quero a minha! 😍`
+        : `Oi, ${master.name}! Vi a prévia da *${store.store_name}* e quero a minha! 😍`,
+    },
+  };
+}
+
+async function findPreview(env, key) {
+  const k = String(key || '').toLowerCase().slice(0, 60);
+  if (!/^[a-z0-9-]{3,60}$/.test(k)) return null;
+  return env.DB.prepare('SELECT * FROM previews WHERE slug = ? OR code = ? LIMIT 1').bind(k, k).first();
+}
+
+async function handlePreviewPublic(request, env, key) {
+  const prev = await findPreview(env, key);
+  if (!prev) throw new HttpError(404, 'Prévia não encontrada.');
+  if (prev.converted_tenant_id) return json({ redirect: `/s/${prev.converted_tenant_id}` });
+  const owner = await env.DB.prepare('SELECT * FROM accounts WHERE id = ?').bind(prev.account_id).first();
+  const master = await prospectSettings(env, owner || {});
+  return json(await previewPayload(request, env, prev, master), 200, { 'X-Robots-Tag': 'noindex, nofollow' });
+}
+
+// Prévia na hora (página de vendas): nada é salvo, só conta o evento "Prévia gerada · tipo".
+async function handlePreviewLive(request, env) {
+  const q = new URL(request.url).searchParams;
+  const kind = PREVIEW_KINDS[q.get('tipo')] ? q.get('tipo') : 'lojinha';
+  const person = text(q.get('nome'), 40, 'Nome').replace(/[<>"`]/g, '');
+  const loja = text(q.get('loja'), 60, 'Loja').replace(/[<>"`]/g, '');
+  const owner = await env.DB.prepare('SELECT * FROM accounts WHERE is_master = 1 ORDER BY id LIMIT 1').first();
+  const master = await prospectSettings(env, owner || {});
+  const business = loja || (person ? `${firstName(person)} · ${PREVIEW_KINDS[kind]}` : PREVIEW_KINDS[kind]);
+  const prev = { live: true, kind, person_name: person, business_name: business, city: '', color: COLOR_RE.test(q.get('cor') || '') ? q.get('cor') : '' };
+  if (q.get('contar') === '1') await prospectEvent(env, `live:${kind}`);
+  return json(await previewPayload(request, env, prev, master), 200, { 'X-Robots-Tag': 'noindex, nofollow' });
+}
+
+async function handlePreviewEvent(request, env, key) {
+  const ua = request.headers.get('User-Agent') || '';
+  if (!ua || BOT_UA.test(ua)) return json({ ok: true, ignored: 'bot' });
+  const body = await readJson(request).catch(() => ({}));
+  const type = String(body.type || '');
+  if (String(key) === '_live') {
+    if (['want', 'ig', 'color'].includes(type)) await prospectEvent(env, `live_${type}`);
+    return json({ ok: true });
+  }
+  const prev = await findPreview(env, key);
+  if (!prev) return json({ ok: true });
+  const ts = nowIso();
+  if (type === 'view') {
+    await env.DB.prepare('UPDATE previews SET views = views + 1, first_view_at = COALESCE(first_view_at, ?), last_view_at = ? WHERE id = ?').bind(ts, ts, prev.id).run();
+  } else if (type === 'ig') {
+    await env.DB.prepare('UPDATE previews SET ig_clicks = ig_clicks + 1 WHERE id = ?').bind(prev.id).run();
+  } else if (type === 'want') {
+    await env.DB.prepare('UPDATE previews SET want_clicks = want_clicks + 1 WHERE id = ?').bind(prev.id).run();
+  } else if (type === 'color') {
+    const c = COLOR_RE.test(String(body.color || '')) ? String(body.color).toLowerCase() : prev.color;
+    await env.DB.prepare('UPDATE previews SET color_changes = color_changes + 1, color = ? WHERE id = ?').bind(c, prev.id).run();
+  }
+  return json({ ok: true });
+}
+
+function previewView(base, p) {
+  return {
+    id: p.id, code: p.code, slug: p.slug, kind: p.kind, kind_label: PREVIEW_KINDS[p.kind] || p.kind,
+    business_name: p.business_name, person_name: p.person_name, whatsapp: p.whatsapp, instagram: p.instagram,
+    city: p.city, color: p.color, views: Number(p.views || 0), ig_clicks: Number(p.ig_clicks || 0),
+    want_clicks: Number(p.want_clicks || 0), color_changes: Number(p.color_changes || 0),
+    first_view_at: p.first_view_at, last_view_at: p.last_view_at, msg_count: Number(p.msg_count || 0),
+    last_msg: p.last_msg || '', last_msg_at: p.last_msg_at, converted_tenant_id: p.converted_tenant_id || null,
+    created_at: p.created_at,
+    url: `${base}/v/${p.slug}`, url_code: `${base}/p/${p.code}`,
+    store_url: p.converted_tenant_id ? `${base}/s/${p.converted_tenant_id}` : null,
+  };
+}
+
+async function handleMasterPreviews(request, env, account) {
+  requireProspector(account);
+  const base = publicBase(request, env);
+  const { results } = await env.DB.prepare('SELECT * FROM previews WHERE account_id = ? ORDER BY created_at DESC LIMIT 2000').bind(account.id).all();
+  const list = (results || []).map((p) => previewView(base, p));
+  const { results: tpls } = await env.DB.prepare(
+    `SELECT t.id, t.store_name, t.template_kind, t.theme_color, (SELECT COUNT(*) FROM products p WHERE p.tenant_id = t.id) AS products
+       FROM tenants t WHERE t.is_template = 1 AND t.account_id = ? ORDER BY t.created_at`,
+  ).bind(account.id).all();
+  const { results: ev } = await env.DB.prepare('SELECT day, kind, n FROM prospect_events WHERE day >= ? ORDER BY day').bind(dayKey(Date.now() - 90 * 86_400_000)).all();
+  return json({
+    previews: list,
+    templates: (tpls || []).map((t) => ({ ...t, kind_label: PREVIEW_KINDS[t.template_kind] || t.template_kind, url: `${base}/s/${t.id}` })),
+    kinds: PREVIEW_KINDS,
+    settings: await prospectSettings(env, account),
+    messages: await (async () => { try { return JSON.parse((await getConfig(env)).prospect_messages || '{}'); } catch { return {}; } })(),
+    events: ev || [],
+  });
+}
+
+async function createPreview(env, account, item) {
+  const kind = PREVIEW_KINDS[item.kind] ? item.kind : 'lojinha';
+  const person = nameText(item.person_name, 80, 'Nome da pessoa');
+  let business = nameText(item.business_name, 80, 'Nome do negócio');
+  if (!business && !person) throw new HttpError(400, 'Informe o nome do negócio ou da pessoa.');
+  if (!business) business = `${firstName(person)} · ${PREVIEW_KINDS[kind]}`;
+  let ig = '';
+  try { ig = instagramHandle(item.instagram); } catch { ig = ''; }
+  const ts = nowIso();
+  const slug = await previewSlug(env, person, business);
+  let code = previewCode();
+  for (let i = 0; i < 5 && await env.DB.prepare('SELECT 1 FROM previews WHERE code = ?').bind(code).first(); i++) code = previewCode();
+  const row = {
+    code, slug, account_id: account.id, kind, business_name: business, person_name: person,
+    whatsapp: phoneBR(item.whatsapp), instagram: ig, city: nameText(item.city, 60, 'Cidade'),
+    color: COLOR_RE.test(String(item.color || '')) ? String(item.color).toLowerCase() : '',
+  };
+  const r = await env.DB.prepare(
+    `INSERT INTO previews (code, slug, account_id, kind, business_name, person_name, whatsapp, instagram, city, color, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).bind(row.code, row.slug, row.account_id, row.kind, row.business_name, row.person_name, row.whatsapp, row.instagram, row.city, row.color, ts, ts).run();
+  return { ...row, id: r.meta.last_row_id, created_at: ts };
+}
+
+async function handleMasterCreatePreviews(request, env, account) {
+  requireProspector(account);
+  const body = await readJson(request);
+  const items = Array.isArray(body.items) ? body.items : [body];
+  if (!items.length || items.length > 100) throw new HttpError(400, 'Envie de 1 a 100 pessoas por vez.');
+  const base = publicBase(request, env);
+  const created = [];
+  const errors = [];
+  for (const it of items) {
+    try { created.push(previewView(base, await createPreview(env, account, it || {}))); }
+    catch (err) { errors.push({ item: it, error: err instanceof HttpError ? err.message : 'Falha ao criar' }); }
+  }
+  return json({ created, errors }, created.length ? 201 : 400);
+}
+
+async function handleMasterPatchPreview(request, env, account, id) {
+  requireProspector(account);
+  const prev = await env.DB.prepare('SELECT * FROM previews WHERE id = ? AND account_id = ?').bind(Number(id), account.id).first();
+  if (!prev) throw new HttpError(404, 'Prévia não encontrada.');
+  const body = await readJson(request);
+  const set = [];
+  const args = [];
+  if ('instagram' in body) { set.push('instagram = ?'); args.push(instagramHandle(body.instagram)); }
+  if ('whatsapp' in body) { set.push('whatsapp = ?'); args.push(phoneBR(body.whatsapp)); }
+  if ('business_name' in body) { set.push('business_name = ?'); args.push(nameText(body.business_name, 80, 'Nome do negócio', { required: true })); }
+  if ('person_name' in body) { set.push('person_name = ?'); args.push(nameText(body.person_name, 80, 'Nome da pessoa')); }
+  if ('city' in body) { set.push('city = ?'); args.push(nameText(body.city, 60, 'Cidade')); }
+  if ('kind' in body && PREVIEW_KINDS[body.kind]) { set.push('kind = ?'); args.push(body.kind); }
+  if ('color' in body && COLOR_RE.test(String(body.color || ''))) { set.push('color = ?'); args.push(String(body.color).toLowerCase()); }
+  if (body.sent) {
+    set.push('msg_count = msg_count + 1', 'last_msg = ?', 'last_msg_at = ?');
+    args.push(text(body.sent, 80, 'Mensagem'), nowIso());
+  }
+  if (!set.length) throw new HttpError(400, 'Nada para alterar.');
+  set.push('updated_at = ?'); args.push(nowIso());
+  await env.DB.prepare(`UPDATE previews SET ${set.join(', ')} WHERE id = ?`).bind(...args, prev.id).run();
+  const fresh = await env.DB.prepare('SELECT * FROM previews WHERE id = ?').bind(prev.id).first();
+  return json({ preview: previewView(publicBase(request, env), fresh) });
+}
+
+async function handleMasterDeletePreview(env, account, id) {
+  requireProspector(account);
+  await env.DB.prepare('DELETE FROM previews WHERE id = ? AND account_id = ?').bind(Number(id), account.id).run();
+  return json({ ok: true });
+}
+
+// Prévia → vitrine de verdade: conta nova (teste grátis), mesmo endereço pelo nome, produtos do modelo sem as fotos.
+async function handleMasterConvertPreview(request, env, account, id) {
+  requireProspector(account);
+  const prev = await env.DB.prepare('SELECT * FROM previews WHERE id = ? AND account_id = ?').bind(Number(id), account.id).first();
+  if (!prev) throw new HttpError(404, 'Prévia não encontrada.');
+  if (prev.converted_tenant_id) throw new HttpError(409, 'Esta prévia já virou vitrine.');
+  const body = await readJson(request);
+  const phone = phoneBR(body.whatsapp || prev.whatsapp);
+  if (!phone) throw new HttpError(400, 'Informe o WhatsApp da pessoa (ele vira o login dela).');
+  const wanted = storeSlug(slugify(body.store_id || prev.slug));
+  const tpl = await templateFor(env, prev.kind);
+  const pass = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+  const { account: acc, store } = await createAccountWithStore(env, {
+    owner_name: prev.person_name || prev.business_name,
+    whatsapp: phone,
+    password: pass,
+    store_name: prev.business_name,
+    id: wanted,
+    store_mode: tpl ? ((await loadSettings(env, tpl.id)).store_mode || 'mixed') : 'mixed',
+    theme_color: prev.color || (tpl && tpl.theme_color) || undefined,
+  }, { origin: { source: 'prospeccao', campaign: prev.code } });
+  const ts = nowIso();
+  const stmts = [
+    env.DB.prepare('UPDATE accounts SET temp_password = 1 WHERE id = ?').bind(acc.id),
+    env.DB.prepare('UPDATE previews SET converted_tenant_id = ?, converted_at = ?, updated_at = ? WHERE id = ?').bind(store.id, ts, ts, prev.id),
+  ];
+  if (prev.color) stmts.push(env.DB.prepare('UPDATE tenants SET theme_color = ? WHERE id = ?').bind(prev.color, store.id));
+  if (prev.instagram) stmts.push(env.DB.prepare('UPDATE tenants SET instagram = ? WHERE id = ?').bind(prev.instagram, store.id));
+  if (tpl) {
+    // Produtos do modelo entram como exemplo, sem foto (marcador vazio), para a pessoa trocar pelos dela.
+    stmts.push(env.DB.prepare(
+      `INSERT INTO products (tenant_id, title, description, price, image_url, affiliate_link, platform, sort_order, is_visible, show_price, original_price, category, created_at, updated_at)
+       SELECT ?, title, '', price, NULL, CASE WHEN platform = 'proprio' THEN NULL ELSE affiliate_link END, platform, sort_order, 1, show_price, original_price, category, ?, ?
+         FROM products WHERE tenant_id = ? AND is_visible = 1 ORDER BY sort_order, id LIMIT 30`,
+    ).bind(store.id, ts, ts, tpl.id));
+  }
+  await env.DB.batch(stmts);
+  await prospectEvent(env, 'converted');
+  const base = publicBase(request, env);
+  return json({ ok: true, store_id: store.id, store_url: `${base}/s/${store.id}`, login: phone, password: pass, panel_url: `${base}/dashboard` }, 201);
+}
+
+async function handleMasterProspectSettings(request, env, account) {
+  requireProspector(account);
+  const body = await readJson(request);
+  if ('instagram' in body) await setConfig(env, 'prospect_instagram', instagramHandle(body.instagram));
+  if ('whatsapp' in body) await setConfig(env, 'prospect_whatsapp', whatsapp(body.whatsapp, { required: true }));
+  if ('name' in body) await setConfig(env, 'prospect_name', nameText(body.name, 40, 'Seu nome', { required: true }));
+  if ('messages' in body) {
+    const msgs = body.messages && typeof body.messages === 'object' ? body.messages : {};
+    const clean = {};
+    for (const [k, v] of Object.entries(msgs).slice(0, 30)) {
+      if (/^[a-z0-9_-]{1,30}$/.test(k) && typeof v === 'string') clean[k] = text(v, 2000, 'Mensagem');
+    }
+    await setConfig(env, 'prospect_messages', JSON.stringify(clean));
+  }
+  const cfg = await getConfig(env);
+  let messages = {};
+  try { messages = JSON.parse(cfg.prospect_messages || '{}'); } catch { messages = {}; }
+  return json({ settings: await prospectSettings(env, account), messages });
+}
+
+/* ------------------------------------------------------------------ */
 /* Roteador                                                            */
 /* ------------------------------------------------------------------ */
 
@@ -3668,6 +4063,9 @@ async function routeApi(request, env, path, ctx = null) {
   await ensureSchema(env);
   if (path === '/api/config' && method === 'GET') return handleConfig(request, env);
   if (path === '/api/preco' && method === 'GET') return handlePublicPrice(request, env);
+  if (path === '/api/preview-live' && method === 'GET') return handlePreviewLive(request, env);
+  if ((m = path.match(/^\/api\/preview\/([a-z0-9_-]{3,60})$/i)) && method === 'GET') return handlePreviewPublic(request, env, m[1]);
+  if ((m = path.match(/^\/api\/preview\/([a-z0-9_-]{3,60})\/event$/i)) && method === 'POST') return handlePreviewEvent(request, env, m[1]);
   if (path === '/api/hub/resumo' && method === 'GET') return handleHubResumo(request, env);
   if ((m = path.match(/^\/api\/store\/([^/]+)$/)) && method === 'GET') return handleStore(request, env, decodeURIComponent(m[1]), ctx);
   if ((m = path.match(/^\/api\/store\/([^/]+)\/hit$/)) && method === 'POST') return handleStoreHit(request, env, decodeURIComponent(m[1]));
@@ -3684,6 +4082,14 @@ async function routeApi(request, env, path, ctx = null) {
     if (path === '/api/me/referral/seen' && method === 'POST') return handleReferralSeen(env, account);
     if (path === '/api/me/password' && method === 'PUT') return handlePassword(request, env, account);
     if (path === '/api/me/terms' && method === 'POST') return handleAcceptTerms(request, env, account);
+    if (path === '/api/me/prospect' && method === 'GET') return handleMasterPreviews(request, env, account);
+    if (path === '/api/me/prospect/previews' && method === 'POST') return handleMasterCreatePreviews(request, env, account);
+    if (path === '/api/me/prospect/settings' && (method === 'PUT' || method === 'GET')) {
+      return method === 'GET' ? handleMasterProspectSettings(new Request(request.url, { method: 'PUT', body: '{}', headers: { 'Content-Type': 'application/json' } }), env, account) : handleMasterProspectSettings(request, env, account);
+    }
+    if ((m = path.match(/^\/api\/me\/prospect\/previews\/(\d+)$/)) && method === 'PATCH') return handleMasterPatchPreview(request, env, account, m[1]);
+    if ((m = path.match(/^\/api\/me\/prospect\/previews\/(\d+)$/)) && method === 'DELETE') return handleMasterDeletePreview(env, account, m[1]);
+    if ((m = path.match(/^\/api\/me\/prospect\/previews\/(\d+)\/convert$/)) && method === 'POST') return handleMasterConvertPreview(request, env, account, m[1]);
     if (path === '/api/me/export' && method === 'GET') return handleExportData(env, account);
     if (path === '/api/me/delete-account' && method === 'POST') return handleDeleteOwnAccount(request, env, account);
     if (path === '/api/me/stores' && method === 'GET') return handleStores(request, env, account);
@@ -3785,6 +4191,9 @@ async function serveAsset(request, env, url) {
 
   // /s/<slug> → vitrine pública. O index.html lê o slug da URL; aqui só preenchemos
   // título e prévia (Open Graph) para o link ficar bonito no WhatsApp/Instagram.
+  // /v/<nome> e /p/<código> → prévia da prospecção (sem Google; se já virou vitrine, vai para ela).
+  const pv = url.pathname.match(/^\/(v|p)\/([a-z0-9-]{3,60})\/?$/i);
+  if (pv) return servePreviewPage(request, env, url, pv[2].toLowerCase());
   const m = url.pathname.match(/^\/s\/([a-z0-9-]{3,40})\/?$/i);
   if (!m) return env.ASSETS.fetch(request);
 
@@ -3815,6 +4224,29 @@ async function serveAsset(request, env, url) {
     .on('meta[name="theme-color"]', setContent(metaText(meta.color, 7)));
   if (meta.image) rewriter = rewriter.on('meta[property="og:image"]', setContent(metaText(meta.image, 1000)));
   return rewriter.transform(plain);
+}
+
+async function servePreviewPage(request, env, url, key) {
+  let prev = null;
+  try { await ensureSchema(env); prev = await findPreview(env, key); } catch { prev = null; }
+  if (prev && prev.converted_tenant_id) return Response.redirect(new URL(`/s/${prev.converted_tenant_id}`, url).toString(), 302);
+  const res = await env.ASSETS.fetch(new Request(new URL('/loja', url), request));
+  const headers = new Headers(res.headers);
+  headers.set('Cache-Control', 'no-store');
+  headers.set('X-Robots-Tag', 'noindex, nofollow');
+  const plain = new Response(res.body, { status: res.status, headers });
+  if (!res.ok || !prev || typeof HTMLRewriter === 'undefined') return plain;
+  const title = metaText(`${prev.business_name} · prévia da vitrine`, 120);
+  const description = metaText('Veja como pode ficar a sua vitrine: a cliente escolhe e o pedido chega pronto no seu WhatsApp.', 180);
+  const setContent = (value) => ({ element(el) { el.setAttribute('content', value); } });
+  return new HTMLRewriter()
+    .on('title', { element(el) { el.setInnerContent(title); } })
+    .on('meta[name="description"]', setContent(description))
+    .on('meta[property="og:title"]', setContent(title))
+    .on('meta[property="og:description"]', setContent(description))
+    .on('meta[property="og:url"]', setContent(metaText(url.toString(), 500)))
+    .on('head', { element(el) { el.append('<meta name="robots" content="noindex, nofollow">', { html: true }); } })
+    .transform(plain);
 }
 
 // Falhas momentâneas do D1 (rede, tempo esgotado, instância reiniciando) — vale tentar de novo uma vez.
