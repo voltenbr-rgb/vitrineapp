@@ -122,6 +122,8 @@
     .px-acts { display: flex; flex-wrap: wrap; gap: 6px; }
     .px-acts .btn { height: 34px; font-size: 12.5px; padding: 0 10px; text-decoration: none; display: inline-flex; align-items: center; }
     .px-sent { background: #e5e7eb; color: #4b5563; }
+    .px-igbtn { background: linear-gradient(45deg, #f58529, #dd2a7b 50%, #8134af); color: #fff !important; }
+    .px-person a { color: #c13584; font-weight: 700; text-decoration: none; }
     .px-del { margin-left: auto; }
     .px-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 16px 0; }
     .px-set summary { cursor: pointer; font-weight: 800; }
@@ -3140,15 +3142,16 @@
         .replaceAll('[nome]', pvFirst(p && p.person_name) || 'tudo bem')
         .replaceAll('[nome do negócio]', (p && p.business_name) || 'sua loja')
         .replaceAll('[link da prévia]', (p && p.url) || '')
-        .replaceAll('[meu instagram]', s.instagram ? `instagram.com/${s.instagram}` : '')
+        .replaceAll('[meu instagram]', s.instagram ? `https://instagram.com/${s.instagram}` : '')
+        .replace(/\n*Se quiser me conhecer: 📸 \n/g, '\n')
         .replaceAll('[meu nome]', s.name || 'Erick')
         .replaceAll('[preço essencial]', priceOf('basic'))
         .replaceAll('[preço completo]', priceOf('complete'));
     }
 
     const PV_MSGS = [
-      { id: 'first', title: '1º contato com prévia', limit: 550, text: 'Oi, [nome]! Tudo bem? 😊\n\nMe chamo *[meu nome]* e monto vitrines de produtos para quem vende pelo WhatsApp e pelo Instagram.\n\nVi seu perfil e preparei uma *prévia* da *[nome do negócio]* 👇\n[link da prévia]\n\n🎨 É só uma amostra: a sua fica *do seu jeito*, com seus produtos, fotos e cores. A cliente escolhe e o pedido chega pronto no seu WhatsApp ✨\n\nMe conta o que achou? 😉' },
-      { id: 'first_noprev', title: '1º contato sem prévia', limit: 550, text: 'Oi, [nome]! Tudo bem? 😊\n\nMe chamo *[meu nome]* e monto vitrines de produtos para quem vende pelo WhatsApp e pelo Instagram.\n\nA cliente vê tudo organizado, escolhe e o *pedido chega pronto* no seu WhatsApp, sem ficar mandando foto por foto 🛍️\n\nPosso montar uma *prévia grátis* da *[nome do negócio]* pra você ver como fica?' },
+      { id: 'first', title: '1º contato com prévia', limit: 550, text: 'Oi, [nome]! Tudo bem? 😊\n\nMe chamo *[meu nome]* e monto vitrines de produtos para quem vende pelo WhatsApp e pelo Instagram.\n\nVi seu perfil e preparei uma *prévia* da *[nome do negócio]* 👇\n[link da prévia]\n\n🎨 É só uma amostra: a sua fica *do seu jeito*, com seus produtos, fotos e cores. A cliente escolhe e o pedido chega pronto no seu WhatsApp ✨\n\nSe quiser me conhecer: 📸 [meu instagram]\n\nMe conta o que achou? 😉' },
+      { id: 'first_noprev', title: '1º contato sem prévia', limit: 550, text: 'Oi, [nome]! Tudo bem? 😊\n\nMe chamo *[meu nome]* e monto vitrines de produtos para quem vende pelo WhatsApp e pelo Instagram.\n\nA cliente vê tudo organizado, escolhe e o *pedido chega pronto* no seu WhatsApp, sem ficar mandando foto por foto 🛍️\n\nSe quiser me conhecer: 📸 [meu instagram]\n\nPosso montar uma *prévia grátis* da *[nome do negócio]* pra você ver como fica?' },
       { id: 'opened', title: '2ª mensagem (abriu a prévia)', text: 'Oi, [nome]! Vi que você deu uma olhadinha na prévia da *[nome do negócio]* 👀\n\nO que achou? Se quiser, eu já deixo ela com a sua cor, sua foto e seus produtos de verdade. Leva poucos minutos ✨' },
       { id: 'notopened', title: 'Lembrete (não abriu)', text: 'Oi, [nome]! Passando pra lembrar da prévia que montei pra *[nome do negócio]* 😊\n👉 [link da prévia]\n\nDá uma olhada quando puder, leva 1 minutinho!' },
       { id: 'price', title: 'Preço', text: 'Sobre o valor, [nome] 👇\n\n• *Essencial*: R$ [preço essencial]/mês — 1 vitrine completa\n• *Completo*: R$ [preço completo]/mês — até 3 vitrines, estilo Landing e cadastro rápido de vários produtos\n\nE você *testa grátis* antes de pagar qualquer coisa 😉' },
@@ -3233,7 +3236,7 @@
           <label class="ck"><input type="checkbox" data-pv="pick" data-i="${i}" ${x.on ? 'checked' : ''}></label>
           <div class="pi"><b>${esc(x.business_name || `${pvFirst(x.person_name)} · ${k[x.kind]}`)}</b>
             <small>${esc(x.person_name || '—')}${x.city ? ` · ${esc(x.city)}` : ''}</small>
-            <small>${x.whatsapp ? esc(pvPhoneFmt(x.whatsapp)) : '<span class="px-nowa">sem WhatsApp</span>'}${x.instagram ? ` · @${esc(x.instagram)}` : ''}${x.dup ? ' · <span class="px-nowa">já tem prévia</span>' : ''}</small>
+            <small>${x.whatsapp ? esc(pvPhoneFmt(x.whatsapp)) : '<span class="px-nowa">sem WhatsApp</span>'}${x.instagram ? ` · <a href="https://instagram.com/${encodeURIComponent(x.instagram)}" target="_blank" rel="noopener">@${esc(x.instagram)}</a>` : ''}${x.dup ? ' · <span class="px-nowa">já tem prévia</span>' : ''}</small>
             <select class="input px-kind" data-pv="kind" data-i="${i}">${Object.entries(k).map(([v, l]) => `<option value="${v}" ${v === x.kind ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
         </div>`).join('')}
         <button type="button" class="btn btn-primary btn-block" data-pv="bulk" ${n ? '' : 'disabled'}>Gerar ${n} ${n === 1 ? 'prévia' : 'prévias'}</button>`;
@@ -3282,10 +3285,10 @@
         <div class="px-stats"><span>👀 ${p.views} ${p.views === 1 ? 'aparelho' : 'aparelhos'}</span><span>🙋 ${p.want_clicks} quero</span><span>📸 ${p.ig_clicks} Instagram</span>${p.color_changes ? `<span>🎨 ${p.color_changes}</span>` : ''}</div>
         <div class="px-last">${sent ? `Última: ${esc(p.last_msg)} · ${pvAgo(p.last_msg_at)}` : 'Nenhuma mensagem enviada'}${p.last_view_at ? ` · abriu ${pvAgo(p.last_view_at)}` : ''}</div>
         <div class="px-acts">
-          <button type="button" class="btn btn-sm ${sent ? 'px-sent' : 'btn-wa'}" data-pv="first">${sent ? '✓ 1ª mensagem' : '1ª MENSAGEM'}</button>
+          <button type="button" class="btn btn-sm ${sent ? 'px-sent' : 'btn-wa'}" data-pv="first">${sent ? '✓ 1ª mensagem' : p.whatsapp ? '1ª MENSAGEM' : p.instagram ? '1ª MENSAGEM · Direct' : '1ª MENSAGEM · copiar'}</button>
           <button type="button" class="btn btn-sm btn-ghost" data-pv="copy">🔗 Copiar link</button>
           <a class="btn btn-sm btn-ghost" href="${esc(p.store_url || p.url)}" target="_blank" rel="noopener">↗ Abrir</a>
-          <button type="button" class="btn btn-sm btn-ghost" data-pv="ig">＋ Instagram dela</button>
+          ${p.instagram ? `<a class="btn btn-sm px-igbtn" href="https://instagram.com/${encodeURIComponent(p.instagram)}" target="_blank" rel="noopener">📸 Instagram</a><button type="button" class="btn btn-sm btn-ghost" data-pv="ig" aria-label="Trocar Instagram">✏️</button>` : '<button type="button" class="btn btn-sm btn-ghost" data-pv="ig">＋ Instagram dela</button>'}
           ${p.converted_tenant_id ? '' : '<button type="button" class="btn btn-sm btn-soft" data-pv="convert">✨ Criar conta</button>'}
           <button type="button" class="btn btn-sm btn-ghost px-del" data-pv="del" aria-label="Apagar">🗑️</button>
         </div></div>`;

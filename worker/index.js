@@ -3743,6 +3743,8 @@ async function previewSlug(env, person, business) {
   const words = slugify(person || business).split('-').filter((w) => w.length >= 2);
   const bw = slugify(business).split('-').filter(Boolean);
   const cands = [];
+  // Sem o nome da pessoa: usa o nome do negócio inteiro (ex.: lojas-pague-pouco), não só a 1ª palavra.
+  if (!String(person || '').trim() && bw.length) cands.push(bw.slice(0, 3).join('-'), bw.join('-'));
   if (words[0]) cands.push(words[0]);
   if (words.length > 1) cands.push(`${words[0]}-${words[words.length - 1]}`);
   if (words.length > 2) cands.push(words.join('-'));
