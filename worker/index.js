@@ -3905,12 +3905,12 @@ async function handlePreviewEvent(request, env, key) {
   if (type === 'view') {
     await env.DB.prepare('UPDATE previews SET views = views + 1, first_view_at = COALESCE(first_view_at, ?), last_view_at = ? WHERE id = ?').bind(ts, ts, prev.id).run();
   } else if (type === 'ig') {
-    await env.DB.prepare('UPDATE previews SET ig_clicks = ig_clicks + 1 WHERE id = ?').bind(prev.id).run();
+    await env.DB.prepare('UPDATE previews SET ig_clicks = ig_clicks + 1, last_view_at = ? WHERE id = ?').bind(ts, prev.id).run();
   } else if (type === 'want') {
-    await env.DB.prepare('UPDATE previews SET want_clicks = want_clicks + 1 WHERE id = ?').bind(prev.id).run();
+    await env.DB.prepare('UPDATE previews SET want_clicks = want_clicks + 1, last_view_at = ? WHERE id = ?').bind(ts, prev.id).run();
   } else if (type === 'color') {
     const c = COLOR_RE.test(String(body.color || '')) ? String(body.color).toLowerCase() : prev.color;
-    await env.DB.prepare('UPDATE previews SET color_changes = color_changes + 1, color = ? WHERE id = ?').bind(c, prev.id).run();
+    await env.DB.prepare('UPDATE previews SET color_changes = color_changes + 1, color = ?, last_view_at = ? WHERE id = ?').bind(c, ts, prev.id).run();
   }
   return json({ ok: true });
 }

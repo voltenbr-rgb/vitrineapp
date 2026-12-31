@@ -111,7 +111,11 @@
     .px-item { border: 1px solid #e6ebf3; border-radius: 16px; padding: 12px; margin-bottom: 10px; }
     .px-item.hot { border-color: #fdba74; background: #fffaf5; }
     .px-top { display: flex; gap: 10px; align-items: flex-start; }
-    .px-dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 5px; flex: none; }
+    .px-dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 5px; flex: none; background: #cbd5e1; }
+    .px-dot.on { background: #22c55e; box-shadow: 0 0 0 4px rgba(34, 197, 94, .2); }
+    .px-badge.live { background: #dcfce7; color: #15803d; }
+    .px-cor { display: inline-flex; align-items: center; gap: 5px; }
+    .px-cor i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 1px rgba(0,0,0,.1); }
     .px-name { flex: 1; min-width: 0; display: grid; gap: 1px; }
     .px-name b { font-size: 15px; }
     .px-name small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3277,12 +3281,14 @@
     function pvItemHtml(p) {
       const hot = p.want_clicks > 0 || p.ig_clicks > 0;
       const sent = p.msg_count > 0;
+      // "Agora": mexeu na prévia nos últimos 30 minutos (depois disso vira só "abriu há X").
+      const live = p.last_view_at && Date.now() - Date.parse(p.last_view_at) < 30 * 60000;
       return `<div class="px-item ${hot ? 'hot' : ''}" data-id="${p.id}">
-        <div class="px-top"><span class="px-dot" style="background:${esc(p.color || '#cbd5e1')}"></span>
+        <div class="px-top"><span class="px-dot ${live ? 'on' : ''}" title="${live ? 'Com a prévia aberta agora' : ''}"></span>
           <div class="px-name"><b>${esc(p.business_name)}</b><small>${esc(p.person_name || '—')}${p.city ? ` · ${esc(p.city)}` : ''} · ${esc(p.kind_label)}</small>
           <small>${p.whatsapp ? esc(pvPhoneFmt(p.whatsapp)) : 'sem WhatsApp'}${p.instagram ? ` · @${esc(p.instagram)}` : ''}</small></div>
-          ${p.converted_tenant_id ? '<span class="px-badge ok">✅ Virou conta</span>' : hot ? '<span class="px-badge">🔥 Interessada</span>' : ''}</div>
-        <div class="px-stats"><span>👀 ${p.views} ${p.views === 1 ? 'aparelho' : 'aparelhos'}</span><span>🙋 ${p.want_clicks} quero</span><span>📸 ${p.ig_clicks} Instagram</span>${p.color_changes ? `<span>🎨 ${p.color_changes}</span>` : ''}</div>
+          ${p.converted_tenant_id ? '<span class="px-badge ok">✅ Virou conta</span>' : live ? '<span class="px-badge live">🟢 Vendo agora</span>' : hot ? '<span class="px-badge">🔥 Interessada</span>' : ''}</div>
+        <div class="px-stats"><span>👀 ${p.views} ${p.views === 1 ? 'aparelho' : 'aparelhos'}</span><span>🙋 ${p.want_clicks} quero</span><span>📸 ${p.ig_clicks} Instagram</span>${p.color_changes && p.color ? `<span class="px-cor"><i style="background:${esc(p.color)}"></i>escolheu esta cor</span>` : ''}</div>
         <div class="px-last">${sent ? `Última: ${esc(p.last_msg)} · ${pvAgo(p.last_msg_at)}` : 'Nenhuma mensagem enviada'}${p.last_view_at ? ` · abriu ${pvAgo(p.last_view_at)}` : ''}</div>
         <div class="px-acts">
           <button type="button" class="btn btn-sm ${sent ? 'px-sent' : 'btn-wa'}" data-pv="first">${sent ? '✓ 1ª mensagem' : p.whatsapp ? '1ª MENSAGEM' : p.instagram ? '1ª MENSAGEM · Direct' : '1ª MENSAGEM · copiar'}</button>
