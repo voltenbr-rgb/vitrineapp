@@ -1806,6 +1806,14 @@
     }
     function setupPreview() {
       const pv = state.preview;
+      // Aberto pelo painel do vendedor (?eu=1): marca este aparelho/navegador como dele e nunca conta.
+      const qs = new URLSearchParams(location.search);
+      if (qs.get('eu') === '1') {
+        try { localStorage.setItem('vitrine:owner', '1'); } catch { /* ok */ }
+        document.cookie = 'vitrine_owner=1; path=/; max-age=31536000; SameSite=Lax';
+        qs.delete('eu');
+        history.replaceState(null, '', location.pathname + (qs.toString() ? `?${qs}` : '') + location.hash);
+      }
       document.documentElement.classList.add('pv');
       const words = String(state.store.store_name || '').trim().split(/\s+/);
       const bar = document.createElement('div');

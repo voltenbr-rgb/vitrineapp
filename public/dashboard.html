@@ -3287,7 +3287,7 @@
         <div class="px-acts">
           <button type="button" class="btn btn-sm ${sent ? 'px-sent' : 'btn-wa'}" data-pv="first">${sent ? '✓ 1ª mensagem' : p.whatsapp ? '1ª MENSAGEM' : p.instagram ? '1ª MENSAGEM · Direct' : '1ª MENSAGEM · copiar'}</button>
           <button type="button" class="btn btn-sm btn-ghost" data-pv="copy">🔗 Copiar link</button>
-          <a class="btn btn-sm btn-ghost" href="${esc(p.store_url || p.url)}" target="_blank" rel="noopener">↗ Abrir</a>
+          <a class="btn btn-sm btn-ghost" href="${esc(p.store_url || `${p.url}?eu=1`)}" target="_blank" rel="noopener">↗ Abrir</a>
           ${p.instagram ? `<a class="btn btn-sm px-igbtn" href="https://instagram.com/${encodeURIComponent(p.instagram)}" target="_blank" rel="noopener">📸 Instagram</a><button type="button" class="btn btn-sm btn-ghost" data-pv="ig" aria-label="Trocar Instagram">✏️</button>` : '<button type="button" class="btn btn-sm btn-ghost" data-pv="ig">＋ Instagram dela</button>'}
           ${p.converted_tenant_id ? '' : '<button type="button" class="btn btn-sm btn-soft" data-pv="convert">✨ Criar conta</button>'}
           <button type="button" class="btn btn-sm btn-ghost px-del" data-pv="del" aria-label="Apagar">🗑️</button>

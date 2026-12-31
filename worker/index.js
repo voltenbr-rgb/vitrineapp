@@ -2354,8 +2354,9 @@ async function handleLookup(request, env, tenant) {
   return json({ product, quota: await lookupQuota(env, quotaKey, limit) });
 }
 
-async function handlePing(env, account) {
+async function handlePing(env, account, request) {
   await touchPresence(env, account.id);
+  if (request && Number(account.is_master) === 1) await rememberOwnerIp(env, request);
   return json({ ok: true, status: account.status });
 }
 
@@ -3862,9 +3863,36 @@ async function handlePreviewLive(request, env) {
   return json(await previewPayload(request, env, prev, master), 200, { 'X-Robots-Tag': 'noindex, nofollow' });
 }
 
+// Conexões (IP) de onde o master usou o painel nos últimos dias: visitas vindas delas não contam.
+async function rememberOwnerIp(env, request) {
+  const ip = clientIp(request);
+  if (!ip || ip === 'unknown') return;
+  try {
+    const cfg = await getConfig(env);
+    let list = [];
+    try { list = JSON.parse(cfg.prospect_owner_ips || '[]'); } catch { list = []; }
+    const now = Date.now();
+    const hit = list.find((x) => x.ip === ip);
+    if (hit && now - hit.t < 3_600_000) return; // já anotado na última hora
+    list = [{ ip, t: now }, ...list.filter((x) => x.ip !== ip && now - x.t < 7 * 86_400_000)].slice(0, 12);
+    await setConfig(env, 'prospect_owner_ips', JSON.stringify(list));
+  } catch { /* não crítico */ }
+}
+
+async function isOwnerIp(env, request) {
+  try {
+    const ip = clientIp(request);
+    const raw = await env.DB.prepare("SELECT value FROM app_config WHERE key = 'prospect_owner_ips'").first('value');
+    const list = JSON.parse(raw || '[]');
+    return list.some((x) => x.ip === ip && Date.now() - x.t < 7 * 86_400_000);
+  } catch { return false; }
+}
+
 async function handlePreviewEvent(request, env, key) {
   const ua = request.headers.get('User-Agent') || '';
   if (!ua || BOT_UA.test(ua)) return json({ ok: true, ignored: 'bot' });
+  if (/(?:^|;\s*)vitrine_owner=1/.test(request.headers.get('Cookie') || '')) return json({ ok: true, ignored: 'owner' });
+  if (await isOwnerIp(env, request)) return json({ ok: true, ignored: 'owner' });
   const body = await readJson(request).catch(() => ({}));
   const type = String(body.type || '');
   if (String(key) === '_live') {
@@ -3903,6 +3931,7 @@ function previewView(base, p) {
 
 async function handleMasterPreviews(request, env, account) {
   requireProspector(account);
+  await rememberOwnerIp(env, request);
   const base = publicBase(request, env);
   const { results } = await env.DB.prepare('SELECT * FROM previews WHERE account_id = ? ORDER BY created_at DESC LIMIT 2000').bind(account.id).all();
   const list = (results || []).map((p) => previewView(base, p));
@@ -4080,7 +4109,7 @@ async function routeApi(request, env, path, ctx = null) {
 
   if (path === '/api/me' || path.startsWith('/api/me/')) {
     const account = await requireAccount(request, env);
-    if (path === '/api/me/ping' && method === 'POST') return handlePing(env, account);
+    if (path === '/api/me/ping' && method === 'POST') return handlePing(env, account, request);
     if (path === '/api/me/referral/seen' && method === 'POST') return handleReferralSeen(env, account);
     if (path === '/api/me/password' && method === 'PUT') return handlePassword(request, env, account);
     if (path === '/api/me/terms' && method === 'POST') return handleAcceptTerms(request, env, account);
